@@ -188,6 +188,7 @@ export default function Projects() {
             </div>
           </article>
 
+          {/* Proyectos futuros ocultos temporalmente hasta contar con evidencia visible
           <article className="p-card">
             <div className="p-head">
               <div>
@@ -213,6 +214,7 @@ export default function Projects() {
               </div>
             </div>
           </article>
+          */}
         </div>
       </div>
 
