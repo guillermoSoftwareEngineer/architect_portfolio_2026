@@ -336,6 +336,15 @@ http.setTimeout(8000); // 8 segundos para absorber cold starts`}
                   GitHub
                 </a>
                 <a
+                  className="p-btn wokwi"
+                  href="https://wokwi.com/projects/457408812820048897"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <i className="fas fa-microchip" />
+                  Simulación Wokwi
+                </a>
+                <a
                   className="p-btn demo"
                   href="https://guillermosoftwareengineer.github.io/esp32-rfid-iot-telemetry/"
                   target="_blank"

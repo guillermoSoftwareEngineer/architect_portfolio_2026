@@ -769,7 +769,7 @@ h2.sec-title {
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 9999;
   display: none;
   background: rgba(6, 10, 20, .92);
   backdrop-filter: blur(6px);
@@ -796,6 +796,7 @@ h2.sec-title {
   position: absolute;
   top: 1.5rem;
   right: 1.5rem;
+  z-index: 1;
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -829,6 +830,7 @@ h2.sec-title {
   display: inline-flex;
   gap: .5rem;
   align-items: center;
+  max-width: 100%;
   padding: .6rem 1.1rem;
   border-radius: 8px;
   border: 1px solid transparent;
@@ -878,6 +880,17 @@ h2.sec-title {
 .p-btn.logs:hover {
   background: rgba(167, 139, 250, .18);
   border-color: rgba(167, 139, 250, .4);
+}
+
+.p-btn.wokwi {
+  background: rgba(245, 158, 11, .1);
+  border-color: rgba(245, 158, 11, .25);
+  color: #fbbf24;
+}
+
+.p-btn.wokwi:hover {
+  background: rgba(245, 158, 11, .18);
+  border-color: rgba(245, 158, 11, .4);
 }
 
 @media(max-width: 760px) {
