@@ -1,39 +1,63 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 
 export default function Projects() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
-  const gainNodeRef = useRef<GainNode | null>(null);
   const [boostActive, setBoostActive] = useState(false);
   const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
 
-  // Inicializador y reanudador de ganancia de audio (Web Audio API)
+  // Cadena de procesamiento de audio (Web Audio API):
+  // El video original promedia -41.4 dB; filtramos graves, pre-amplificamos y limitamos picos
+  // para llevar la voz a un nivel claro (~ -14 dB) sin distorsión ni clipping.
   const ensureAudioBoost = () => {
     const video = videoRef.current;
     if (!video) return;
 
     try {
       if (!audioCtxRef.current) {
-        const ACtx = (window.AudioContext || (window as any).webkitAudioContext) as typeof AudioContext;
+        const ACtx = (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
         if (!ACtx) return;
         const ctx = new ACtx();
         const src = ctx.createMediaElementSource(video);
-        const gain = ctx.createGain();
-        gain.gain.value = 4.5; // Amplificación a +13dB para escuchar el audio con total claridad
-        src.connect(gain);
-        gain.connect(ctx.destination);
+
+        // 1. Filtro paso alto para eliminar ruido grave que consume rango dinámico
+        const highpass = ctx.createBiquadFilter();
+        highpass.type = "highpass";
+        highpass.frequency.value = 85;
+
+        // 2. Pre-ganancia fuerte (+21.6 dB) para levantar la voz baja
+        const preGain = ctx.createGain();
+        preGain.gain.value = 12.0;
+
+        // 3. Compresor / limitador para controlar picos sin distorsión
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -22;
+        compressor.knee.value = 12;
+        compressor.ratio.value = 10;
+        compressor.attack.value = 0.003;
+        compressor.release.value = 0.22;
+
+        // 4. Ganancia final de salida (+6 dB)
+        const makeupGain = ctx.createGain();
+        makeupGain.gain.value = 2.0;
+
+        src.connect(highpass);
+        highpass.connect(preGain);
+        preGain.connect(compressor);
+        compressor.connect(makeupGain);
+        makeupGain.connect(ctx.destination);
+
         audioCtxRef.current = ctx;
-        gainNodeRef.current = gain;
         setBoostActive(true);
       }
       if (audioCtxRef.current && audioCtxRef.current.state === "suspended") {
         audioCtxRef.current.resume();
       }
-    } catch (err) {
-      // Si ya está conectado o el navegador tiene restricciones
+    } catch {
       if (audioCtxRef.current && audioCtxRef.current.state === "suspended") {
         audioCtxRef.current.resume();
       }
@@ -44,15 +68,26 @@ export default function Projects() {
     const video = videoRef.current;
     if (!video) return;
 
-    const handlePlay = () => ensureAudioBoost();
-    video.addEventListener("play", handlePlay);
-    video.addEventListener("volumechange", handlePlay);
+    const handleBoost = () => ensureAudioBoost();
+    video.addEventListener("play", handleBoost);
+    video.addEventListener("playing", handleBoost);
+    video.addEventListener("volumechange", handleBoost);
 
     return () => {
-      video.removeEventListener("play", handlePlay);
-      video.removeEventListener("volumechange", handlePlay);
+      video.removeEventListener("play", handleBoost);
+      video.removeEventListener("playing", handleBoost);
+      video.removeEventListener("volumechange", handleBoost);
     };
   }, []);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxOpen]);
 
   return (
     <section className="solid" id="projects">
@@ -90,7 +125,7 @@ export default function Projects() {
                     <span>DEMO EN VIVO</span>
                     {boostActive && (
                       <span style={{ marginLeft: "auto", fontSize: "0.6rem", color: "var(--accent-soft)", display: "inline-flex", alignItems: "center", gap: "3px" }}>
-                        <i className="fas fa-volume-high" /> +350%
+                        <i className="fas fa-volume-high" /> +27 dB
                       </span>
                     )}
                   </div>
@@ -178,6 +213,15 @@ export default function Projects() {
                   Google Sheets en Vivo
                 </a>
                 <a
+                  className="p-btn wokwi"
+                  href="https://wokwi.com/projects/457408812820048897"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <i className="fas fa-microchip" />
+                  Simulación Wokwi
+                </a>
+                <a
                   className="p-btn logs"
                   href={`${basePath}/build-logs/esp32-rfid`}
                 >
@@ -218,27 +262,36 @@ export default function Projects() {
         </div>
       </div>
 
-      {/* Lightbox */}
-      <div
-        className={`lightbox ${lightboxOpen ? "open" : ""}`}
-        id="lightbox"
-        onClick={() => setLightboxOpen(false)}
-      >
-        <button
-          className="lightbox-close"
-          id="lightboxClose"
-          aria-label="Cerrar"
+      {/* Lightbox renderizado fuera de .solid para quedar sobre el navbar */}
+      {lightboxOpen && typeof document !== "undefined" && createPortal(
+        <div
+          className="lightbox open"
+          id="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Diagrama de arquitectura ampliado"
           onClick={() => setLightboxOpen(false)}
         >
-          <i className="fas fa-xmark" />
-        </button>
-        <img
-          id="lightboxImg"
-          src={`${basePath}/images/system-architecture-es.png`}
-          alt="Diagrama de arquitectura ampliado"
-          onClick={(e) => e.stopPropagation()}
-        />
-      </div>
+          <button
+            className="lightbox-close"
+            id="lightboxClose"
+            aria-label="Cerrar"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxOpen(false);
+            }}
+          >
+            <i className="fas fa-xmark" />
+          </button>
+          <img
+            id="lightboxImg"
+            src={`${basePath}/images/system-architecture-es.png`}
+            alt="Diagrama de arquitectura ampliado"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>,
+        document.body
+      )}
     </section>
   );
 }
