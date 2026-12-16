@@ -15,6 +15,23 @@ export default function ThreeScene() {
     let isMobile = window.innerWidth <= 768;
 
     const canvas = canvasRef.current;
+    const hideScene = () => {
+      canvas.style.display = "none";
+      // La etiqueta describe una placa que no se va a ver.
+      const hud = document.getElementById("boardHud");
+      if (hud) hud.style.display = "none";
+    };
+
+    // Comprobación previa: evita que three.js escriba un error en consola
+    // cuando el navegador no ofrece WebGL.
+    const probe = document.createElement("canvas");
+    const probeCtx = probe.getContext("webgl2") || probe.getContext("webgl");
+    if (!probeCtx) {
+      hideScene();
+      return;
+    }
+    probeCtx.getExtension("WEBGL_lose_context")?.loseContext();
+
     // Sin WebGL el constructor lanza un error. Lo atrapamos para que el resto
     // de la página siga funcionando sin la escena 3D.
     let renderer: THREE.WebGLRenderer;
@@ -26,10 +43,7 @@ export default function ThreeScene() {
         powerPreference: "high-performance",
       });
     } catch {
-      canvas.style.display = "none";
-      // La etiqueta describe una placa que no se va a ver.
-      const hud = document.getElementById("boardHud");
-      if (hud) hud.style.display = "none";
+      hideScene();
       return;
     }
 
