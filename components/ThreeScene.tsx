@@ -15,12 +15,23 @@ export default function ThreeScene() {
     let isMobile = window.innerWidth <= 768;
 
     const canvas = canvasRef.current;
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
+    // Sin WebGL el constructor lanza un error. Lo atrapamos para que el resto
+    // de la página siga funcionando sin la escena 3D.
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      canvas.style.display = "none";
+      // La etiqueta describe una placa que no se va a ver.
+      const hud = document.getElementById("boardHud");
+      if (hud) hud.style.display = "none";
+      return;
+    }
 
     // Limitar pixelRatio a 2 en desktop y 1.5 en móvil para óptimo rendimiento
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
