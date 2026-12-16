@@ -1,6 +1,6 @@
 # Portafolio Técnico - Guillermo Vásquez
 
-Este es el repositorio del portafolio personal y profesional de **Guillermo Vásquez**, **Ingeniero de Sistemas Aplicados**. El objetivo central de este proyecto es demostrar capacidades avanzadas en arquitectura de software, hiper-optimización de flujos, ecosistemas serverless e integración de tecnologías (IoT, Edge Computing, Bases de Datos Relacionales).
+Este es el repositorio del portafolio personal y profesional de **Guillermo Vásquez**, **Ingeniero de Software**. El objetivo central de este proyecto es demostrar capacidades avanzadas en arquitectura de software, hiper-optimización de flujos, ecosistemas serverless e integración de tecnologías (IoT, Edge Computing, Bases de Datos Relacionales).
 
 ## 🚀 Objetivo del Proyecto
 
