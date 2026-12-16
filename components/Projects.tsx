@@ -98,13 +98,13 @@ export default function Projects() {
         <h2 className="sec-title">
           <span className="tt-w">Evidencia de</span> <span className="tt-b">Capacidad</span>
         </h2>
-        <p className="sec-lead">Casos de estudio y soluciones arquitectónicas reales.</p>
+        <p className="sec-lead">Proyectos que puedes probar y revisar.</p>
         
         <div className="proj-grid">
           <article className="p-card">
             <div className="p-head">
               <div>
-                <span className="p-ver">v1.0 MVP EN PRODUCCIÓN</span>
+                <span className="p-ver">v1.0 MVP FUNCIONAL</span>
                 <h3>Sistema de Telemetría RFID e Ingesta Serverless</h3>
               </div>
               <div className="tags">
@@ -181,7 +181,7 @@ export default function Projects() {
 
               <h4>4 · Versión 2</h4>
               <p>
-                La v2 publicada agrega una cola de eventos en memoria, tarjetas guardadas en EEPROM y reconexión WiFi con espera exponencial, sin cambiar de HTTP.
+                La <a href="https://github.com/guillermoSoftwareEngineer/gtech-device-v2" target="_blank" rel="noopener noreferrer">v2 publicada</a> agrega una cola de eventos en memoria, tarjetas guardadas en EEPROM y reconexión WiFi con espera exponencial, sin cambiar de HTTP.
               </p>
               
               <div className="p-links">
@@ -241,7 +241,6 @@ export default function Projects() {
               </div>
               <div className="tags">
                 <span>AWS / GCP</span>
-                <span>Node.js</span>
               </div>
             </div>
           </article>

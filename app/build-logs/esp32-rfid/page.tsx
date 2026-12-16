@@ -203,7 +203,7 @@ export default function ESP32BuildLog() {
   end
 
   subgraph Data ["CAPA DE DATOS"]
-    D -->|Upsert| F[(Google Sheets: Inventario en Tiempo Real)]
+    D -->|Upsert| F[(Google Sheets: Inventario, estado actual por dispositivo)]
     D -->|Append| G[(Google Sheets: Histórico de Accesos/Eventos)]
   end
 

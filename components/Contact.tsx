@@ -6,7 +6,7 @@ export default function Contact() {
           <span className="tt-w">Iniciemos una</span> <span className="tt-b">conversación</span>
         </h2>
         <p>
-          Abierto a roles de ingeniería, arquitectura de software y desarrollo de soluciones backend / IoT donde el pensamiento analítico sea clave.
+          Busco mi primer empleo como desarrollador de software: frontend, IoT o integración de hardware y software.
         </p>
         <div className="socials">
           <a

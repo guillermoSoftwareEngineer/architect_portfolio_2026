@@ -33,7 +33,7 @@ Cuando un cliente llama para decir "la máquina no lee la tarjeta", el equipo t�
 
 Además, alojar servidores dedicados genera costos fijos de VPS y bases de datos que muchas empresas medianas no justifican en etapas tempranas.
 
-El desafío era concreto: ¿cómo lograr telemetría en tiempo real, diagnósticos remotos y registro de accesos, con latencia baja, usando herramientas gratuitas y serverless?
+El desafío era concreto: ¿cómo lograr telemetría en tiempo real, diagnósticos remotos y registro de accesos usando herramientas gratuitas y serverless?
 
 La respuesta no estaba en buscar la tecnología más costosa. Estaba en entender que el Google Workspace que ya usan esas empresas puede ser reconfigurado como infraestructura IoT.
 
@@ -95,7 +95,7 @@ El sistema tiene tres niveles de robustez que trabajan juntos: `manejarSinWiFi()
 
 En programación, ninguna función genera aleatoriedad verdadera, solo pseudoaleatoriedad basada en semillas predecibles. En un sistema donde cada evento debe tener un ID único para no mezclarse en el registro, esto es un problema real.
 
-La solución viene de la electrónica: si dejas un pin analógico del ESP32 desconectado, ese pin estará recibiendo interferencia electromagnética del entorno, señal eléctrica genuinamente aleatoria. Leer ese pin con `analogRead()` y usarlo como semilla del generador aleatorio garantiza IDs únicos entre reinicios:
+La solución viene de la electrónica: si dejas un pin analógico del ESP32 desconectado, ese pin estará recibiendo interferencia electromagnética del entorno, señal eléctrica genuinamente aleatoria. Por eso el firmware lee ese pin con `analogRead()` y lo usa como semilla del generador aleatorio; cada ID combina ese número aleatorio con `millis()`:
 
 ```cpp
 randomSeed(analogRead(0)); // Pin flotante = entropía real del entorno
@@ -145,7 +145,7 @@ La solución fue una sola línea de configuración que la mayoría de tutoriales
 http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
 ```
 
-Esta directiva fuerza al cliente HTTP del ESP32 a seguir la redirección de Google sin perder el JSON en el camino. Sin esto, el sistema funciona en el simulador pero falla silenciosamente con el backend real.
+Esta directiva fuerza al cliente HTTP del ESP32 a seguir la redirección de Google sin perder el JSON en el camino. Según el comentario del firmware, sin esto el POST se convierte en GET y los datos no llegan al backend.
 
 El aprendizaje: los problemas de integración entre capas rara vez aparecen en tutoriales. Aparecen cuando usas herramientas reales juntas.
 
