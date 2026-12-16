@@ -2,6 +2,13 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MermaidChart from "@/components/MermaidChart";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  path: "/build-logs/esp32-rfid",
+  title: "Build Log: Sistema RFID con ESP32",
+  description: "Bitácora técnica de la versión 1 del sistema RFID con ESP32: hardware, firmware y backend.",
+});
 
 const TerminalBlock = ({ title, code, highlight = false }: { title: string; code: string; highlight?: boolean }) => (
   <div style={{
