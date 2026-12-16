@@ -506,7 +506,9 @@ export default function ThreeScene() {
         b.g.visible = true;
         b.g.position.x = posX;
         b.g.position.z = (1 - w) * -0.8;
-        b.g.position.y = Math.sin(t * 0.6 + i) * 0.08 - (1 - w) * 0.12;
+        // Con prefers-reduced-motion la placa no flota.
+        const bob = reduceMotion ? 0 : Math.sin(t * 0.6 + i) * 0.08;
+        b.g.position.y = bob - (1 - w) * 0.12;
         b.g.scale.setScalar(b.scale * baseScale);
 
         const idle = reduceMotion ? 0 : t * 0.12;
