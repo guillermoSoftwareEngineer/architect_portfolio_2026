@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION, pageMetadata } from "@/lib/site";
 
 const jsonLdPerson = {
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Guillermo Vásquez",
   "jobTitle": "Ingeniero de Software",
-  "description": "Construyo soluciones que entienden tanto el hardware que las ejecuta como el software que las orquesta. Arquitecturas iterativas, funcionales y escalables.",
-  "url": "https://guillermovasquez.dev",
+  "description": SITE_DESCRIPTION,
+  "url": SITE_URL,
   "sameAs": [
     "https://www.linkedin.com/in/guillermovasbendev",
     "https://github.com/guillermoSoftwareEngineer"
@@ -18,48 +19,27 @@ const jsonLdWebSite = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "Portafolio Técnico - Guillermo Vásquez",
-  "url": "https://guillermovasquez.dev",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://guillermovasquez.dev/?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
+  "url": SITE_URL,
 };
 
+const homeMetadata = pageMetadata({
+  path: "/",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+});
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://guillermovasquez.dev"),
+  ...homeMetadata,
+  // URL completa con basePath: las rutas relativas se resuelven con esta base.
+  metadataBase: new URL(`${SITE_URL}/`),
   title: {
     template: "%s | Guillermo Vásquez",
-    default: "Guillermo Vásquez | Ingeniero de Software",
+    default: SITE_TITLE,
   },
-  description: "Construyo soluciones que entienden tanto el hardware que las ejecuta como el software que las orquesta. Arquitecturas iterativas, funcionales y escalables.",
   icons: {
     icon: "/architect_portfolio_2026/images/favicon.png",
     shortcut: "/architect_portfolio_2026/images/favicon.png",
     apple: "/architect_portfolio_2026/images/favicon.png",
-  },
-  openGraph: {
-    title: "Guillermo Vásquez | Ingeniero de Software",
-    description: "Construyo soluciones que entienden tanto el hardware que las ejecuta como el software que las orquesta. Arquitecturas iterativas, funcionales y escalables.",
-    url: "https://guillermovasquez.dev",
-    siteName: "Guillermo Vásquez Portafolio",
-    locale: "es_ES",
-    type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Guillermo Vásquez — Ingeniero de Software",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Guillermo Vásquez | Ingeniero de Software",
-    description: "Construyo soluciones que entienden tanto el hardware que las ejecuta como el software que las orquesta. Arquitecturas iterativas, funcionales y escalables.",
-    creator: "@GuillermoVasquez",
-    images: ["/og-image.png"],
   },
   robots: {
     index: true,

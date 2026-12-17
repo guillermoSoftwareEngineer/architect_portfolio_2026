@@ -1,15 +1,13 @@
 ---
 title: "Build Log v1.0 — Arquitectura Serverless"
 date: "2026-05-05"
-summary: "De la Protoboard a la Nube: Cómo Arquitecté un Sistema de Telemetría a Costo Cero"
+summary: "De la Protoboard a la Nube: Cómo Arquitecté un Sistema de Telemetría"
 tags: ["IoT", "ESP32", "Google Apps Script", "Serverless", "RFID", "Arquitectura"]
 ---
 
 # Build Log v1.0 — Arquitectura Serverless
 
-## De la Protoboard a la Nube: Cómo Arquitecté un Sistema de Telemetría a Costo Cero
-
-> *"No construí un reloj de asistencia. Construí el sistema que permite operar y monitorear 100 relojes eficientemente sin pagar un centavo en servidores."*
+## De la Protoboard a la Nube: Cómo Arquitecté un Sistema de Telemetría
 
 ---
 
@@ -33,9 +31,9 @@ Las empresas que despliegan hardware distribuido, como terminales de control de 
 
 Cuando un cliente llama para decir "la máquina no lee la tarjeta", el equipo técnico normalmente tiene que agendar una visita física. Tiempo perdido. Costo real. Escala imposible.
 
-Además, alojar servidores dedicados para recibir miles de pings diarios genera costos fijos de VPS y bases de datos que muchas empresas medianas no justifican en etapas tempranas.
+Además, alojar servidores dedicados genera costos fijos de VPS y bases de datos que muchas empresas medianas no justifican en etapas tempranas.
 
-El desafío era concreto: ¿cómo lograr telemetría en tiempo real, diagnósticos remotos y registro de accesos, con latencia baja, usando herramientas 100% gratuitas y serverless?
+El desafío era concreto: ¿cómo lograr telemetría en tiempo real, diagnósticos remotos y registro de accesos usando herramientas gratuitas y serverless?
 
 La respuesta no estaba en buscar la tecnología más costosa. Estaba en entender que el Google Workspace que ya usan esas empresas puede ser reconfigurado como infraestructura IoT.
 
@@ -54,9 +52,7 @@ La respuesta no estaba en buscar la tecnología más costosa. Estaba en entender
   WiFi
 ```
 
-El ecosistema de Google Workspace actúa como un backend improvisado pero extremadamente potente. Google Apps Script funciona como nuestra API REST, recibiendo eventos vía `doPost` y respondiendo consultas vía `doGet`, escalando automáticamente de cero a miles de peticiones sin gestionar infraestructura. Google Sheets sirve como base de datos tabular, accesible, auditable y exportable. Un dashboard estático en GitHub Pages consume esa data mediante fetch al endpoint público, logrando un panel de monitoreo en vivo con heartbeats cada 30 segundos.
-
-El firmware del ESP32 está escrito en C++ con una mentalidad de tiempo real: en ningún momento se usa `delay()` para gestionar tiempos. Ese detalle, que parece menor, es en realidad la columna vertebral del sistema.
+El ecosistema de Google Workspace actúa como un backend improvisado pero extremadamente potente. Google Apps Script funciona como nuestra API REST, recibiendo eventos vía `doPost` y respondiendo consultas vía `doGet`. Google Sheets sirve como base de datos tabular, accesible, auditable y exportable. Un dashboard estático en GitHub Pages consume esa data mediante fetch al endpoint público, logrando un panel de monitoreo en vivo con heartbeats cada 30 segundos.
 
 ---
 
@@ -66,40 +62,40 @@ El firmware del ESP32 está escrito en C++ con una mentalidad de tiempo real: en
 
 Esta es probablemente la decisión más importante del firmware y la que más candidatos omiten explicar.
 
-`delay(30000)` detiene todo el programa durante 30 segundos. La tarjeta RFID no se lee. El LCD no responde. El botón de diagnóstico no funciona. El dispositivo está, en la práctica, muerto durante ese tiempo.
+`delay(30000)` detiene todo el programa durante 30 segundos. La tarjeta RFID no se lee. El LCD no responde. El dispositivo está, en la práctica, muerto durante ese tiempo.
 
 La alternativa es un patrón basado en tiempo transcurrido:
 
 ```cpp
-if (millis() - ultimoHeartbeat >= INTERVALO_HEARTBEAT) {
+if (millis() - ultimoHeartbeat > INTERVALO_HEARTBEAT) {
     enviarHeartbeat();
     ultimoHeartbeat = millis();
 }
 ```
 
-Este patrón permite que el loop principal corra continuamente. El heartbeat se dispara cuando corresponde, pero entre disparo y disparo el sistema sigue leyendo tarjetas, actualizando el LCD y respondiendo al botón de diagnóstico. Es el mismo principio detrás de los sistemas de tiempo real embebido.
+Este patrón permite que el loop principal corra continuamente. El heartbeat se dispara cuando corresponde, pero entre disparo y disparo el sistema sigue leyendo tarjetas y actualizando el LCD. Es el mismo principio detrás de los sistemas de tiempo real embebido.
 
 ### Guard Clauses bajo condiciones de red inestable
 
 Una Guard Clause es una técnica para salir temprano de una función si no se cumplen las condiciones básicas para ejecutarla. En el contexto IoT, esto es crítico:
 
 ```cpp
-void enviarDatos(String payload) {
+void enviarEvento(String tipoEvento, String payloadExtra) {
     if (WiFi.status() != WL_CONNECTED) return;
     // Solo llega aquí si hay conexión
     // ... lógica de envío HTTP
 }
 ```
 
-Sin esta guarda, el código intenta enviar datos, falla, espera el timeout del HTTPClient, y durante ese tiempo el sistema está bloqueado. Con la guarda, la función sale en microsegundos y el hardware sigue operando en modo offline.
+Sin esta guarda, el código intenta enviar datos, falla, espera el timeout del HTTPClient, y durante ese tiempo el sistema está bloqueado. Con la guarda, la función sale de inmediato en lugar de esperar el timeout del HTTPClient.
 
-El sistema tiene tres niveles de robustez que trabajan juntos: `manejarSinWiFi()` intenta reconectar con lógica controlada, la guard clause evita errores en cadena si la reconexión no ocurre, y el heartbeat periódico garantiza que cualquier falla sea detectada desde el dashboard en menos de 60 segundos. Eso ya es arquitectura de dispositivo real.
+El sistema tiene tres niveles de robustez que trabajan juntos: `manejarSinWiFi()` intenta reconectar con lógica controlada, la guard clause evita errores en cadena si la reconexión no ocurre, y el heartbeat cada 30 segundos permite que el dashboard marque el dispositivo como desconectado tras 2 minutos sin contacto. Eso ya es arquitectura de dispositivo real.
 
 ### Aleatoriedad de ID desde el hardware
 
 En programación, ninguna función genera aleatoriedad verdadera, solo pseudoaleatoriedad basada en semillas predecibles. En un sistema donde cada evento debe tener un ID único para no mezclarse en el registro, esto es un problema real.
 
-La solución viene de la electrónica: si dejas un pin analógico del ESP32 desconectado, ese pin estará recibiendo interferencia electromagnética del entorno, señal eléctrica genuinamente aleatoria. Leer ese pin con `analogRead()` y usarlo como semilla del generador aleatorio garantiza IDs únicos entre reinicios:
+La solución viene de la electrónica: si dejas un pin analógico del ESP32 desconectado, ese pin estará recibiendo interferencia electromagnética del entorno, señal eléctrica genuinamente aleatoria. Por eso el firmware lee ese pin con `analogRead()` y lo usa como semilla del generador aleatorio; cada ID combina ese número aleatorio con `millis()`:
 
 ```cpp
 randomSeed(analogRead(0)); // Pin flotante = entropía real del entorno
@@ -118,13 +114,14 @@ La versión 1 almacena las tarjetas autorizadas en un arreglo estático en el fi
 String tarjetasAutorizadas[] = {
     "A1B2C3D4",
     "E5F6G7H8",
-    "12345678"
+    "12345678",
+    "01020304"
 };
 ```
 
-Esto funciona para el MVP, pero tiene una implicación importante: agregar o quitar una tarjeta requiere recompilar y re-flashear el firmware. En una flota de 100 dispositivos, eso es operativamente inviable.
+Esto funciona para el MVP, pero tiene una implicación importante: agregar o quitar una tarjeta requiere recompilar y re-flashear el firmware. En una flota de dispositivos, eso es operativamente inviable.
 
-La arquitectura correcta para resolver esto evoluciona de forma natural. En esta versión la lista vive estática en el código. La siguiente versión la migra a EEPROM local, eliminando la necesidad de recompilar aunque sin sincronización remota todavía. Más adelante, el backend remoto permite gestión central pero con dependencia de conectividad. El salto final es MQTT con tópicos de revocación, donde el servidor puede actualizar tarjetas en toda la flota simultáneamente en milisegundos.
+La arquitectura correcta para resolver esto evoluciona de forma natural. En esta versión la lista vive estática en el código. La siguiente versión la migra a EEPROM local.
 
 Documentar esta limitación y el camino de evolución es más valioso en un portafolio que pretender que todo está resuelto.
 
@@ -134,13 +131,11 @@ Documentar esta limitación y el camino de evolución es más valioso en un port
 
 ### Bloqueo por pérdida de conexión WiFi
 
-Si el dispositivo perdía internet, el código original se quedaba atascado intentando enviar el payload POST, congelando la lectura de tarjetas durante el tiempo de timeout del cliente HTTP, hasta 15 segundos por intento.
-
-La solución fue implementar una arquitectura híbrida con caché local. Las tarjetas autorizadas se mantienen en memoria (y en EEPROM, próximamente). Las Guard Clauses detectan la ausencia de WiFi antes de intentar cualquier operación de red. El hardware sigue validando accesos contra su caché local en modo offline. Cuando la conexión se restaura, los eventos pendientes se envían en orden.
+Las Guard Clauses detectan la ausencia de WiFi antes de intentar cualquier operación de red. La validación se hace contra la lista local, no contra la nube. En la v1, mientras no hay WiFi el dispositivo prioriza reconectar y no lee tarjetas; la cola de eventos pendientes llegó en la v2.
 
 La clave conceptual aquí es que un dispositivo IoT no puede depender de la nube para su función principal. La nube es para telemetría y registro, no para la operación core.
 
-### CORS y redirecciones 302 de Google
+### Redirecciones 302 de Google
 
 Google Apps Script, por seguridad, responde a los POST con una redirección temporal HTTP 302 hacia una URL diferente. El HTTPClient del ESP32, por defecto, no sigue redirecciones y simplemente reporta el 302 como un error, descartando el payload.
 
@@ -150,30 +145,15 @@ La solución fue una sola línea de configuración que la mayoría de tutoriales
 http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
 ```
 
-Esta directiva fuerza al cliente HTTP del ESP32 a seguir la redirección de Google sin perder el JSON en el camino. Sin esto, el sistema funciona en el simulador pero falla silenciosamente con el backend real.
+Esta directiva fuerza al cliente HTTP del ESP32 a seguir la redirección de Google sin perder el JSON en el camino. Según el comentario del firmware, sin esto el POST se convierte en GET y los datos no llegan al backend.
 
 El aprendizaje: los problemas de integración entre capas rara vez aparecen en tutoriales. Aparecen cuando usas herramientas reales juntas.
 
 ---
 
-## Las Métricas que Hablan el Idioma del Negocio
+## La versión 2
 
-Un sistema técnico que no puede justificarse en términos de impacto operativo es difícil de defender ante cualquier stakeholder.
-
-| Métrica | Sin sistema | Con sistema |
-|---|---|---|
-| Tiempo de configuración de equipo | 12 minutos (manual) | 4 minutos (guiado) |
-| Detección de falla de conectividad | Depende de que el cliente llame | Menos de 60 segundos (automático) |
-| Diagnóstico remoto | Visita física necesaria | Logs en tiempo real vía dashboard |
-| Costo de infraestructura mensual | VPS + DB = $15-40/mes | $0 (100% serverless) |
-
-Estas cifras no son ficticias, emergen de la arquitectura real del sistema.
-
----
-
-## Lo que viene en las siguientes versiones
-
-Este MVP demuestra la viabilidad técnica de una flota distribuida. En las próximas versiones el sistema incorporará manejo robusto de JSON con ArduinoJson, reconexión WiFi con backoff exponencial, máquina de estados explícita, watchdog timer, gestión dinámica de tarjetas sin recompilar firmware, comunicación MQTT para actualizaciones en tiempo real y OTA updates para administración remota de la flota. Cada mejora tiene un propósito concreto: llevar el sistema de demo funcional a dispositivo IoT de producción.
+La [v2](https://github.com/guillermoSoftwareEngineer/gtech-device-v2) ya incorpora ArduinoJson, reconexión WiFi con espera exponencial, máquina de estados, tarjetas en EEPROM y una cola de eventos en memoria. Siguen pendientes el watchdog, MQTT y OTA.
 
 ---
 
@@ -191,6 +171,4 @@ El ATS que me rechazó buscaba keywords. Este sistema habla de principios.
 
 **Escrito por: Guillermo Vásquez**
 
-[Ver Repositorio](https://github.com/guillermoSoftwareEngineer/esp32-rfid-iot-telemetry) | [Ver Live Demo](https://guillermosoftwareengineer.github.io/esp32-rfid-iot-telemetry/) | [Volver al Portafolio](http://localhost:3000/#projects)
-
-*Build Log V2.0 — Sistema Robusto: próximamente.*
+[Ver Repositorio](https://github.com/guillermoSoftwareEngineer/esp32-rfid-iot-telemetry) | [Ver Live Demo](https://guillermosoftwareengineer.github.io/esp32-rfid-iot-telemetry/) | [Volver al Portafolio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/#projects)

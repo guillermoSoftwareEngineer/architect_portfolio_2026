@@ -2,6 +2,13 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MermaidChart from "@/components/MermaidChart";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  path: "/build-logs/esp32-rfid",
+  title: "Build Log: Sistema RFID con ESP32",
+  description: "Bitácora técnica de la versión 1 del sistema RFID con ESP32: hardware, firmware y backend.",
+});
 
 const TerminalBlock = ({ title, code, highlight = false }: { title: string; code: string; highlight?: boolean }) => (
   <div style={{
@@ -144,10 +151,7 @@ export default function ESP32BuildLog() {
             marginBottom: "1.5rem",
             color: "var(--text)"
           }}>
-            <span style={{ display: "block", fontSize: "1rem", color: "var(--dim)", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
-              Sistema de Telemetría RFID e Ingesta Serverless
-            </span>
-            De la Restricción Física a la <span className="tt-b">Arquitectura Resiliente</span>
+            Sistema de Telemetría RFID e Ingesta Serverless
           </h1>
 
           <PullQuote 
@@ -167,7 +171,7 @@ export default function ESP32BuildLog() {
               Todo comenzó con un rechazo. Al postular a una posición técnica, mi perfil fue filtrado por un sistema ATS (Applicant Tracking System). El algoritmo no encontró las &quot;palabras clave&quot; exactas que buscaba, ignorando años de experiencia resolviendo problemas reales en la intersección del hardware y el software.
             </p>
             <p>
-              En lugar de simplemente &quot;optimizar mi CV para el algoritmo&quot;, decidí construir algo que un filtro automático no pudiera ignorar: un sistema funcional, documentado y resiliente.
+              En lugar de simplemente &quot;optimizar mi CV para el algoritmo&quot;, decidí construir algo que un filtro automático no pudiera ignorar: un sistema funcional y documentado.
             </p>
             <p>
               <strong>
@@ -182,24 +186,24 @@ export default function ESP32BuildLog() {
               <span className="tt-w">Estructura</span> <span className="tt-b">del Sistema</span>
             </h2>
             <p>
-              En lugar de un diseño monolítico, organicé los componentes para que fueran independientes y tolerantes a fallos. A continuación, se muestra el flujo de datos desde la lectura del sensor en el Edge hasta la persistencia y visualización en la nube.
+              En lugar de un diseño monolítico, organicé los componentes para que fueran independientes. A continuación, se muestra el flujo de datos desde la lectura del sensor en el Edge hasta la persistencia y visualización en la nube.
             </p>
 
             <MermaidChart
               caption="Diagrama de flujo de datos renderizado dinámicamente. Representa la arquitectura actual de la v1.0."
               chart={`graph LR
   subgraph Edge ["CAPA EDGE (Dispositivo Físico / Simulación)"]
-    A[ESP32 + MFRC522] -->|HTTP POST /exec| B(Lógica Firmware: millis, validación local, reintentos)
+    A[ESP32 + MFRC522] -->|HTTP POST /exec| B(Lógica Firmware: millis, validación local)
   end
 
   subgraph Backend ["CAPA SERVERLESS (Middleware)"]
     B --> C{Guard Clause & Token Check}
     C -->|Válido| D[Google Apps Script: doPost]
-    C -->|Inválido| E[Log de Error / Rechazo 401]
+    C -->|Inválido| E["Respuesta JSON: Unauthorized access (no escribe)"]
   end
 
   subgraph Data ["CAPA DE DATOS"]
-    D -->|Upsert| F[(Google Sheets: Inventario en Tiempo Real)]
+    D -->|Upsert| F[(Google Sheets: Inventario, estado actual por dispositivo)]
     D -->|Append| G[(Google Sheets: Histórico de Accesos/Eventos)]
   end
 
@@ -236,7 +240,7 @@ export default function ESP32BuildLog() {
               borderLeft: "4px solid #10B981"
             }}>
               <p style={{ color: "var(--text)", margin: 0, fontSize: "0.95rem", lineHeight: 1.5 }}>
-                <strong>Nota sobre este documento:</strong> Este Build Log es un documento vivo. A medida que el proyecto evoluciona hacia la v2.0 (MQTT + PostgreSQL), esta sección se extenderá para documentar los nuevos retos de migración, optimización de consultas y análisis de datos que surjan en el proceso.
+                <strong>Nota sobre este documento:</strong> Esta bitácora describe la v1.0. La versión 2 ya está publicada (HTTP, cola en memoria y EEPROM) en <a href="https://github.com/guillermoSoftwareEngineer/gtech-device-v2" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-soft)" }}>gtech-device-v2</a>.
               </p>
             </div>
 
@@ -249,10 +253,10 @@ export default function ESP32BuildLog() {
                 1 · La ilusión de la conectividad constante
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
-                <strong>El Problema:</strong> En entornos reales, el WiFi falla. Un sistema que depende 100% de la nube para validar un acceso se vuelve inútil si hay una micro-caída de red.
+                <strong>El Problema:</strong> En entornos reales, el WiFi falla. Un sistema que depende de la nube para validar un acceso se vuelve inútil si hay una micro-caída de red.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> Implementé una validación local en el ESP32. El dispositivo mantiene un array en memoria de tarjetas autorizadas. Si el WiFi cae, el sistema sigue operando, registrando el evento localmente y reintentando la sincronización en segundo plano usando <code>millis()</code> para no bloquear el loop principal.
+                <strong>La Solución:</strong> La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra «SIN CONEXION», hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes; eso se resolvió en la v2 con una cola en memoria.
               </p>
             </div>
 
@@ -264,12 +268,13 @@ export default function ESP32BuildLog() {
                 <strong>El Problema:</strong> Las herramientas gratuitas como Google Apps Script tienen límites de ejecución y una latencia inicial (cold start) que puede hacer que un POST del ESP32 falle o se agote el tiempo de espera.
               </p>
               <p style={{ color: "var(--text)", margin: "0 0 0.75rem" }}>
-                <strong>La Solución:</strong> Forcé al cliente HTTP del ESP32 a seguir redirecciones estrictas (<code>HTTPC_STRICT_FOLLOW_REDIRECTS</code>), ya que Apps Script redirige las peticiones. Además, implementé un sistema de reintentos exponenciales simples en el firmware y un manejo robusto de errores (try/catch) en el backend para garantizar que ningún dato se pierda silenciosamente.
+                <strong>La Solución:</strong> Forcé al cliente HTTP del ESP32 a seguir redirecciones estrictas (<code>HTTPC_STRICT_FOLLOW_REDIRECTS</code>), ya que Apps Script redirige las peticiones. En el backend, un <code>try/catch</code> guarda cualquier excepción en la hoja Logs. La v1 no reintenta envíos fallidos: si un POST falla, el evento se pierde y solo queda el código de respuesta en el monitor serial.
               </p>
               <TerminalBlock 
-                title="src/firmware.cpp — Redirecciones y reintentos"
-                code={`http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-http.setTimeout(8000); // 8 segundos para absorber cold starts`} 
+                title="firmware/esp32-rfid/esp32-rfid.ino — Seguir la redirección de Apps Script"
+                code={`// fuerza al ESP32 a seguir la redireccion 302 de Google Apps Script
+// sin esto el POST se convierte en GET y los datos no llegan al backend
+http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);`} 
               />
             </div>
 
@@ -278,10 +283,10 @@ http.setTimeout(8000); // 8 segundos para absorber cold starts`}
                 3 · De los datos crudos a la información útil
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
-                <strong>El Problema:</strong> Una hoja de cálculo con cientos de filas de logs es inútil para un diagnóstico rápido o una auditoría técnica.
+                <strong>El Problema:</strong> Una hoja de cálculo de logs es inútil para un diagnóstico rápido o una auditoría técnica.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> Desarrollé un script en Python (<code>generate_report.py</code> con ReportLab) que consume el endpoint de datos, procesa los eventos y genera un reporte PDF estructurado con métricas de uptime y estado de red, sin necesidad de exponer credenciales directas.
+                <strong>La Solución:</strong> Desarrollé un script en Python (<code>generate_report.py</code> con ReportLab) que consume el endpoint de datos, procesa los eventos y genera un reporte PDF estructurado con métricas de estado de red, sin necesidad de exponer credenciales directas.
               </p>
             </div>
           </section>
@@ -292,26 +297,20 @@ http.setTimeout(8000); // 8 segundos para absorber cold starts`}
               <span className="tt-w">Capacidades Arquitectónicas Validadas</span> <span className="tt-b">y Hoja de Ruta</span>
             </h2>
             <p style={{ color: "var(--muted)", marginBottom: "2rem", lineHeight: 1.6 }}>
-              Los entornos operativos reales no perdonan la sobreingeniería; requieren soluciones pragmáticas, tolerantes a fallos y fáciles de mantener. Este MVP cumple su objetivo actual, y los datos recopilados apuntan claramente hacia los objetivos de la siguiente iteración.
+              Los entornos operativos reales no perdonan la sobreingeniería; requieren soluciones pragmáticas, tolerantes a fallos y fáciles de mantener.
             </p>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1.25rem" }}>
               <CapabilityCard 
-                title="Eficiencia Operativa" 
-                value="$0.00 / mes" 
-                description="Infraestructura 100% serverless y gratuita en su capa actual, eliminando costos hundidos." 
-                accentColor="#10B981"
-              />
-              <CapabilityCard 
-                title="Resiliencia de Red" 
-                value="Validación Local" 
-                description="El sistema opera, registra y encola eventos incluso sin conexión a internet activa." 
+                title="Validación local" 
+                value="Sin consultar la nube" 
+                description="La decisión de acceso se toma en el ESP32. La cola de eventos sin conexión llegó en la v2." 
                 accentColor="#6366F1"
               />
               <CapabilityCard 
-                title="Hoja de Ruta (v2.0)" 
-                value="MQTT + PostgreSQL" 
-                description="Migración del protocolo HTTP a MQTT para reducir latencia y preparar el análisis de datos." 
+                title="Versión 2 (publicada)" 
+                value="Cola offline + EEPROM" 
+                description="Sigue usando HTTP. Agrega una cola en memoria de 20 eventos, tarjetas guardadas en EEPROM y reconexión WiFi con espera exponencial." 
                 accentColor="#F59E0B"
               />
             </div>

@@ -1,7 +1,7 @@
 export default function Footer() {
   return (
     <footer>
-      <p>© 2026 Guillermo Vásquez · Ingeniero de Sistemas Aplicados</p>
+      <p>© 2026 Guillermo Vásquez · Ingeniero de Software</p>
     </footer>
   );
 }

@@ -1,5 +1,12 @@
 import { getAllPosts } from '@/lib/posts'
 import Link from 'next/link'
+import { pageMetadata } from '@/lib/site'
+
+export const metadata = pageMetadata({
+  path: '/blog',
+  title: 'Blog',
+  description: 'Notas técnicas y bitácoras de proyectos de Guillermo Vásquez, Ingeniero de Software.',
+})
 
 export default async function BlogPage() {
   const posts = await getAllPosts()

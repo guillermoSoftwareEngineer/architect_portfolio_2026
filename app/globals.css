@@ -1092,6 +1092,8 @@ footer p {
 @media(prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
+    /* Sin esto, una animación "infinite" sigue parpadeando. */
+    animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
 

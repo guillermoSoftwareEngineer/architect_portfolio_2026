@@ -98,13 +98,13 @@ export default function Projects() {
         <h2 className="sec-title">
           <span className="tt-w">Evidencia de</span> <span className="tt-b">Capacidad</span>
         </h2>
-        <p className="sec-lead">Casos de estudio y soluciones arquitectónicas reales.</p>
+        <p className="sec-lead">Proyectos que puedes probar y revisar.</p>
         
         <div className="proj-grid">
           <article className="p-card">
             <div className="p-head">
               <div>
-                <span className="p-ver">v1.0 MVP EN PRODUCCIÓN</span>
+                <span className="p-ver">v1.0 MVP FUNCIONAL</span>
                 <h3>Sistema de Telemetría RFID e Ingesta Serverless</h3>
               </div>
               <div className="tags">
@@ -166,22 +166,22 @@ export default function Projects() {
               
               <h4>1 · El Desafío</h4>
               <p>
-                Crear un sistema de control de acceso y diagnóstico remoto distribuido. El ESP32 actúa simulando el comportamiento de una máquina industrial o su tarjeta de red, manejando latencias impredecibles y caídas de conexión, sin incurrir en costos fijos de infraestructura VPS.
+                Crear un sistema de control de acceso y diagnóstico remoto distribuido. El ESP32 actúa simulando el comportamiento de una máquina industrial o su tarjeta de red, detectando caídas de conexión y reconectando.
               </p>
               
               <h4>2 · El Enfoque</h4>
               <p>
-                Diseñé una arquitectura orientada a micro-eventos. Los nodos ESP32 actúan asincrónicamente en el Edge (optimizando consumo y validando localmente), mientras una capa serverless actúa como middleware, aplicando validaciones estrictas y guard clauses de seguridad antes de persistir la información.
+                El ESP32 valida la tarjeta localmente y envía cada evento por HTTP POST. Una capa serverless en Google Apps Script verifica un token antes de escribir en Google Sheets.
               </p>
               
               <h4>3 · El Resultado Real</h4>
               <p>
-                Un MVP funcional y elástico capaz de orquestar Control de Acceso, Heartbeats y Diagnóstico Remoto a costo operativo cero.
+                Un MVP funcional capaz de orquestar Control de Acceso y Heartbeats.
               </p>
 
-              <h4>4 · Roadmap de Escalado (v2.0 en desarrollo)</h4>
+              <h4>4 · Versión 2</h4>
               <p>
-                He identificado cuellos de botella en la latencia de las herramientas gratuitas. El roadmap técnico para la próxima versión incluye la migración a <strong>MQTT</strong> para comunicación en tiempo real y <strong>PostgreSQL</strong> para un manejo robusto de datos, sentando las bases para integrar análisis y toma de decisiones automatizada.
+                La <a href="https://github.com/guillermoSoftwareEngineer/gtech-device-v2" target="_blank" rel="noopener noreferrer">v2 publicada</a> agrega una cola de eventos en memoria, tarjetas guardadas en EEPROM y reconexión WiFi con espera exponencial, sin cambiar de HTTP.
               </p>
               
               <div className="p-links">
@@ -241,7 +241,6 @@ export default function Projects() {
               </div>
               <div className="tags">
                 <span>AWS / GCP</span>
-                <span>Node.js</span>
               </div>
             </div>
           </article>

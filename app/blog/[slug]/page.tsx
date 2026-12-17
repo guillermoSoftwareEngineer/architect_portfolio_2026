@@ -2,6 +2,7 @@ import { getPostBySlug, getAllPosts } from '@/lib/posts'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { pageMetadata } from '@/lib/site'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -16,10 +17,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const post = await getPostBySlug(slug)
   if (!post) return {}
-  return {
-    title: `${post.title} | Guillermo Vásquez`,
+  // El layout ya agrega "| Guillermo Vásquez" con su plantilla de título.
+  return pageMetadata({
+    path: `/blog/${slug}`,
+    title: post.title,
     description: post.summary,
-  }
+    type: 'article',
+  })
 }
 
 export default async function BlogPostPage({ params }: Props) {

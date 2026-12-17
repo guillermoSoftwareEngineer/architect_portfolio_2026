@@ -19,7 +19,7 @@ export default function Approach() {
             <i className="fas fa-layer-group a-icon" />
             <h3>Visión de Stack Completo</h3>
             <p>
-              No solo codifico el backend; entiendo lo que sucede en el Edge. Documento flujos completos que resisten el escrutinio técnico porque sé cómo se comporta la señal desde el sensor hasta la base de datos.
+              Entiendo lo que sucede en el Edge. Documento flujos completos porque sé cómo se comporta la señal desde el sensor hasta la base de datos.
             </p>
           </article>
 

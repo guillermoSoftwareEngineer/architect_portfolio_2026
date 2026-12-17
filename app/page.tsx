@@ -154,7 +154,7 @@ export default function Home() {
                   <span className="tt-w">Validación y</span> <span className="tt-b">Sistemas Críticos</span>
                 </h2>
                 <p>
-                  Mi carrera comenzó en el laboratorio, donde pasé de pasante a roles de alta responsabilidad, saltando etapas gracias a mi capacidad para diagnosticar y resolver problemas complejos en la intersección del hardware y el software.
+                  Vengo de la electrónica de potencia y la instrumentación industrial: más de 10 años diagnosticando equipos reales.
                 </p>
                 <p>
                   Allí aprendí una verdad fundamental: el software no flota en la nube; depende de la energía, la latencia de la red y la robustez del dispositivo.{" "}
@@ -184,11 +184,10 @@ export default function Home() {
                   <strong>Mi enfoque no es buscar la herramienta de moda,</strong> sino orquestar soluciones pragmáticas (como ecosistemas serverless de bajo costo) que resuelvan el problema hoy, con un plan claro y documentado para escalar mañana.
                 </p>
                 <ul>
+                  <li>Angular</li>
                   <li>TypeScript</li>
-                  <li>Next.js</li>
-                  <li>Node.js</li>
-                  <li>Prisma</li>
-                  <li>Arq. Distribuidas</li>
+                  <li>JavaScript</li>
+                  <li>Git</li>
                 </ul>
               </article>
 
@@ -199,19 +198,13 @@ export default function Home() {
                   <span className="tt-w">Hacia la Decisión</span> <span className="tt-b">Basada en Datos</span>
                 </h2>
                 <p>
-                  Me obsesiona la eliminación de la fricción. Cuando abordo un proyecto, realizo un despiece de la lógica de negocio para implementar soluciones sólidas: bases de datos relacionales con Prisma, enrutamiento eficiente en Next.js e inyección de IoT directo al Edge.
-                </p>
-                <p>
-                  <strong>
-                    Actualmente, mi foco está en evolucionar estos sistemas para que no solo recolecten datos, sino que permitan tomar decisiones basadas en ellos,
-                  </strong>{" "}
-                  integrando principios de Ciencia de Datos en la capa de aplicación.
+                  Me interesa conectar dispositivos con software útil: capturar un evento, guardarlo y convertirlo en información clara. Hoy estoy fortaleciendo mis bases en análisis de datos.
                 </p>
                 <ul>
-                  <li>IoT &amp; Edge</li>
-                  <li>Ciencia de Datos</li>
-                  <li>Serverless</li>
-                  <li>Arq. Distribuida</li>
+                  <li>ESP32</li>
+                  <li>IoT</li>
+                  <li>Google Apps Script</li>
+                  <li>Python (básico)</li>
                 </ul>
               </article>
             </div>

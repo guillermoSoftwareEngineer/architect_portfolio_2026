@@ -15,12 +15,37 @@ export default function ThreeScene() {
     let isMobile = window.innerWidth <= 768;
 
     const canvas = canvasRef.current;
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
+    const hideScene = () => {
+      canvas.style.display = "none";
+      // La etiqueta describe una placa que no se va a ver.
+      const hud = document.getElementById("boardHud");
+      if (hud) hud.style.display = "none";
+    };
+
+    // Comprobación previa: evita que three.js escriba un error en consola
+    // cuando el navegador no ofrece WebGL.
+    const probe = document.createElement("canvas");
+    const probeCtx = probe.getContext("webgl2") || probe.getContext("webgl");
+    if (!probeCtx) {
+      hideScene();
+      return;
+    }
+    probeCtx.getExtension("WEBGL_lose_context")?.loseContext();
+
+    // Sin WebGL el constructor lanza un error. Lo atrapamos para que el resto
+    // de la página siga funcionando sin la escena 3D.
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      hideScene();
+      return;
+    }
 
     // Limitar pixelRatio a 2 en desktop y 1.5 en móvil para óptimo rendimiento
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
@@ -408,6 +433,149 @@ export default function ThreeScene() {
     // 3: OLED (Fase 02) -> 0.72 (Derecha)
     const boardPositionsFrac = [0.72, 0.28, 0.28, 0.72];
 
+    /* ---------- Portada en escritorio: la Raspberry Pi no tapa el texto ---------- */
+    // Escala de escritorio de todas las placas; la Pi solo puede reducirse desde aquí.
+    const DESKTOP_SCALE = 1.15;
+    const HERO_GAP = 24; // px de separación con el texto y los bordes
+    let heroFit = { x: xFrac(boardPositionsFrac[0]), y: 0, s: DESKTOP_SCALE };
+
+    type Rect = { L: number; T: number; R: number; B: number };
+    const unionRect = (a: Rect, b: Rect): Rect => ({
+      L: Math.min(a.L, b.L), T: Math.min(a.T, b.T), R: Math.max(a.R, b.R), B: Math.max(a.B, b.B),
+    });
+    const EMPTY: Rect = { L: Infinity, T: Infinity, R: -Infinity, B: -Infinity };
+
+    // Caja en pantalla (px) del texto de un elemento, sin el ancho vacío del bloque.
+    function textRect(el: Element | null): Rect {
+      let r = EMPTY;
+      if (!el) return r;
+      const range = document.createRange();
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        range.selectNodeContents(n);
+        for (const c of Array.from(range.getClientRects())) {
+          if (c.width) r = unionRect(r, { L: c.left, T: c.top, R: c.right, B: c.bottom });
+        }
+      }
+      return r;
+    }
+    const boxRect = (el: Element | null): Rect => {
+      if (!el) return EMPTY;
+      const c = el.getBoundingClientRect();
+      return { L: c.left, T: c.top, R: c.right, B: c.bottom };
+    };
+
+    // Zonas libres de la portada: a la derecha de todo el contenido; a la derecha
+    // del párrafo y los botones, por debajo del subtítulo; encima o debajo del texto.
+    function heroFreeRegions(): Rect[] {
+      const hero = document.querySelector('.hero-inner');
+      if (!hero) return [];
+      const top = [boxRect(hero.querySelector('.badge')), textRect(hero.querySelector('h1'))].reduce(unionRect);
+      const lower = [textRect(hero.querySelector('.hero-lead')), ...Array.from(hero.querySelectorAll('.btn')).map(boxRect)].reduce(unionRect);
+      const navBottom = boxRect(document.querySelector('nav')).B;
+      const minTop = (Number.isFinite(navBottom) ? navBottom : 64) + HERO_GAP;
+      const maxBottom = window.innerHeight - 70; // por encima de "Scroll" y de la etiqueta de la placa
+      const maxRight = window.innerWidth - HERO_GAP;
+      return [
+        { L: Math.max(top.R, lower.R) + HERO_GAP, T: minTop, R: maxRight, B: maxBottom },
+        { L: lower.R + HERO_GAP, T: top.B + HERO_GAP, R: maxRight, B: maxBottom },
+        { L: HERO_GAP, T: minTop, R: maxRight, B: top.T - HERO_GAP },
+        { L: HERO_GAP, T: lower.B + HERO_GAP, R: maxRight, B: maxBottom },
+      ].filter(r => r.R > r.L && r.B > r.T);
+    }
+
+    // Caja en pantalla (px) que ocupa la Pi en cualquier ángulo de su giro.
+    // Se proyectan las esquinas de la caja de cada pieza, no la de la placa entera:
+    // la caja global sobrestima mucho el tamaño por la perspectiva.
+    const _v = new THREE.Vector3();
+    const piMeshes: THREE.Mesh[] = [];
+    boards[0].g.traverse(o => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        piMeshes.push(m);
+      }
+    });
+    function piScreenRect(x: number, y: number, s: number): Rect {
+      const g = boards[0].g;
+      const saved = { p: g.position.clone(), r: g.rotation.clone(), s: g.scale.x };
+      g.position.set(x, y, 0);
+      g.scale.setScalar(boards[0].scale * s);
+      g.rotation.x = 0.42;
+      let r = EMPTY;
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 18) {
+        g.rotation.y = a;
+        g.updateMatrixWorld(true);
+        for (const m of piMeshes) {
+          const bb = m.geometry.boundingBox!;
+          for (let k = 0; k < 8; k++) {
+            _v.set(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z)
+              .applyMatrix4(m.matrixWorld)
+              .project(camera);
+            const px = (_v.x + 1) / 2 * window.innerWidth;
+            const py = (1 - _v.y) / 2 * window.innerHeight;
+            r = unionRect(r, { L: px, T: py, R: px, B: py });
+          }
+        }
+      }
+      g.position.copy(saved.p); g.rotation.copy(saved.r); g.scale.setScalar(saved.s);
+      g.updateMatrixWorld(true);
+      return r;
+    }
+
+    function fitHeroBoard() {
+      heroFit = { x: xFrac(boardPositionsFrac[0]), y: 0, s: DESKTOP_SCALE };
+      if (isMobile) return;
+      // Se mide con la cámara en reposo (sin el vaivén del ratón).
+      const camPos = camera.position.clone();
+      camera.position.set(0, 1.4, camera.position.z);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld(true);
+
+      const MIN_SCALE = 0.1;
+      const regions = heroFreeRegions();
+      let best: { s: number; region: Rect } | null = null;
+      for (const region of regions) {
+        for (let sc = DESKTOP_SCALE; sc >= MIN_SCALE; sc -= 0.02) {
+          const r = piScreenRect(0, 0, sc);
+          if (r.R - r.L <= region.R - region.L && r.B - r.T <= region.B - region.T) {
+            if (!best || sc > best.s) best = { s: sc, region };
+            break;
+          }
+        }
+      }
+      // Si no cabe en ninguna zona, la escala mínima en la zona más grande.
+      if (!best && regions.length) {
+        const area = (r: Rect) => (r.R - r.L) * (r.B - r.T);
+        best = { s: MIN_SCALE, region: regions.reduce((a, b) => (area(b) > area(a) ? b : a)) };
+      }
+      if (best) {
+        const { s: sc, region } = best;
+        // Centro horizontal: el de siempre (72 %) si cabe; si no, lo más cerca posible.
+        let x = xFrac(boardPositionsFrac[0]);
+        let y = 0;
+        const pxPerUnitX = window.innerWidth / viewW;
+        const pxPerUnitY = window.innerHeight / (viewW / camera.aspect);
+        for (let it = 0; it < 4; it++) {
+          const r = piScreenRect(x, y, sc);
+          const w = r.R - r.L, h = r.B - r.T;
+          const cx = Math.min(Math.max((r.L + r.R) / 2, region.L + w / 2), region.R - w / 2);
+          const cy = Math.min(Math.max((r.T + r.B) / 2, region.T + h / 2), region.B - h / 2);
+          x += (cx - (r.L + r.R) / 2) / pxPerUnitX;
+          y -= (cy - (r.T + r.B) / 2) / pxPerUnitY;
+        }
+        heroFit = { x, y, s: sc };
+      }
+
+      camera.position.copy(camPos);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld(true);
+    }
+    fitHeroBoard();
+    // Las fuentes web cambian el ancho del texto: se vuelve a medir al cargarlas.
+    let disposed = false;
+    document.fonts?.ready.then(() => { if (!disposed) fitHeroBoard(); });
+
     const clock = new THREE.Clock();
     let animFrameId = 0;
 
@@ -476,13 +644,16 @@ export default function ThreeScene() {
 
         // Cada placa permanece en su respectiva columna fija
         const targetFrac = isMobile ? 0.5 : boardPositionsFrac[i];
-        const posX = xFrac(targetFrac);
+        const isHeroPi = i === 0 && !isMobile;
+        const posX = isHeroPi ? heroFit.x : xFrac(targetFrac);
 
         b.g.visible = true;
         b.g.position.x = posX;
         b.g.position.z = (1 - w) * -0.8;
-        b.g.position.y = Math.sin(t * 0.6 + i) * 0.08 - (1 - w) * 0.12;
-        b.g.scale.setScalar(b.scale * baseScale);
+        // Con prefers-reduced-motion la placa no flota.
+        const bob = reduceMotion ? 0 : Math.sin(t * 0.6 + i) * 0.08;
+        b.g.position.y = (isHeroPi ? heroFit.y : 0) + bob - (1 - w) * 0.12;
+        b.g.scale.setScalar(b.scale * (isHeroPi ? heroFit.s : baseScale));
 
         const idle = reduceMotion ? 0 : t * 0.12;
         const progressRot = localScrollProgress * Math.PI * 0.4;
@@ -507,7 +678,9 @@ export default function ThreeScene() {
       // Actualizar sombra según la placa activa
       const dominantFrac = isMobile ? 0.5 : boardPositionsFrac[dominantBoardIdx];
       shadow.material.opacity = maxWeight * 0.75;
-      shadow.position.x = xFrac(dominantFrac);
+      const heroPiShadow = dominantBoardIdx === 0 && !isMobile;
+      shadow.position.x = heroPiShadow ? heroFit.x : xFrac(dominantFrac);
+      shadow.scale.setScalar(heroPiShadow ? heroFit.s / DESKTOP_SCALE : 1);
 
       camera.position.x += (mouseX * 0.4 - camera.position.x) * 0.03;
       camera.position.y += (1.4 - mouseY * 0.25 - camera.position.y) * 0.03;
@@ -526,11 +699,13 @@ export default function ThreeScene() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       updateViewSize();
+      fitHeroBoard();
       updateHud(activePhase);
     };
     window.addEventListener('resize', handleResize);
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(animFrameId);
       window.removeEventListener('3d-phase-update', handlePhaseEvent);
       window.removeEventListener('mousemove', handleMouseMove);
