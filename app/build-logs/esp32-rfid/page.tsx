@@ -73,27 +73,6 @@ const CapabilityCard = ({ title, value, description, accentColor }: { title: str
   </div>
 );
 
-const PullQuote = ({ quote }: { quote: string }) => (
-  <div style={{
-    margin: "2.5rem 0",
-    padding: "1rem 0 1rem 1.5rem",
-    borderLeft: "4px solid var(--accent)",
-    background: "rgba(59,130,246,0.06)",
-    borderRadius: "0 8px 8px 0"
-  }}>
-    <p style={{
-      fontSize: "1.15rem",
-      fontFamily: "var(--font-display)",
-      fontWeight: 500,
-      color: "var(--text)",
-      lineHeight: 1.5,
-      margin: 0
-    }}>
-      {quote}
-    </p>
-  </div>
-);
-
 export default function ESP32BuildLog() {
   return (
     <main id="top" style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--text)" }}>
@@ -153,10 +132,6 @@ export default function ESP32BuildLog() {
           }}>
             Sistema de Telemetría RFID e Ingesta Serverless
           </h1>
-
-          <PullQuote 
-            quote="Los algoritmos de selección buscan coincidencias de texto. Los sistemas reales requieren principios de ingeniería." 
-          />
         </section>
 
         {/* CONTENT */}
@@ -168,15 +143,7 @@ export default function ESP32BuildLog() {
               <span className="tt-w">El Origen:</span> <span className="tt-b">Cuando el código no es suficiente</span>
             </h2>
             <p>
-              Todo comenzó con un rechazo. Al postular a una posición técnica, mi perfil fue filtrado por un sistema ATS (Applicant Tracking System). El algoritmo no encontró las &quot;palabras clave&quot; exactas que buscaba, ignorando años de experiencia resolviendo problemas reales en la intersección del hardware y el software.
-            </p>
-            <p>
-              En lugar de simplemente &quot;optimizar mi CV para el algoritmo&quot;, decidí construir algo que un filtro automático no pudiera ignorar: un sistema funcional y documentado.
-            </p>
-            <p>
-              <strong>
-                Los algoritmos de selección buscan coincidencias de texto. Los sistemas reales requieren principios de ingeniería.
-              </strong>
+              Este proyecto nació de un rechazo. Me postulé a una posición técnica y mi perfil no pasó el filtro automático. En lugar de quedarme ahí, decidí demostrar lo que sé hacer con un sistema funcional y documentado. Aquí cuento cómo funciona, qué falló y qué aprendí.
             </p>
           </section>
 
@@ -253,10 +220,10 @@ export default function ESP32BuildLog() {
                 1 · La ilusión de la conectividad constante
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
-                <strong>El Problema:</strong> En entornos reales, el WiFi falla. Un sistema que depende de la nube para validar un acceso se vuelve inútil si hay una micro-caída de red.
+                <strong>El Problema:</strong> Si el dispositivo consulta la nube para cada acceso, depende de la red y responde más lento.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra «SIN CONEXION», hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes; eso se resolvió en la v2 con una cola en memoria.
+                <strong>La Solución:</strong> La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra «SIN CONEXION», hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes; la v2 agrega una cola en memoria para reducir esa pérdida.
               </p>
             </div>
 
@@ -283,7 +250,7 @@ http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);`}
                 3 · De los datos crudos a la información útil
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
-                <strong>El Problema:</strong> Una hoja de cálculo de logs es inútil para un diagnóstico rápido o una auditoría técnica.
+                <strong>El Problema:</strong> Una hoja de cálculo de logs no facilita un diagnóstico rápido o una auditoría técnica.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
                 <strong>La Solución:</strong> Desarrollé un script en Python (<code>generate_report.py</code> con ReportLab) que consume el endpoint de datos, procesa los eventos y genera un reporte PDF estructurado con métricas de estado de red, sin necesidad de exponer credenciales directas.
@@ -294,11 +261,17 @@ http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);`}
           {/* SECCIÓN: CAPACIDADES VALIDADAS Y HOJA DE RUTA */}
           <section className="about-block">
             <h2 style={{ fontSize: "var(--t-h2)", fontFamily: "var(--font-display)", fontWeight: 600, marginBottom: "1rem", color: "var(--text)" }}>
-              <span className="tt-w">Capacidades Arquitectónicas Validadas</span> <span className="tt-b">y Hoja de Ruta</span>
+              <span className="tt-w">Qué aprendí</span> <span className="tt-b">y qué falta</span>
             </h2>
             <p style={{ color: "var(--muted)", marginBottom: "2rem", lineHeight: 1.6 }}>
-              Los entornos operativos reales no perdonan la sobreingeniería; requieren soluciones pragmáticas, tolerantes a fallos y fáciles de mantener.
+              Los entornos operativos reales no perdonan la sobreingeniería; requieren soluciones pragmáticas y fáciles de mantener.
             </p>
+
+            <ul style={{ color: "var(--text)", margin: "0 0 2rem", paddingLeft: "1.25rem", lineHeight: 1.7 }}>
+              <li>Validar en el dispositivo no basta: también hay que decidir qué hacer sin red.</li>
+              <li>Pendiente en la v1: la lógica del pulsador de diagnóstico está invertida.</li>
+              <li>Pendiente en la v2: confirmar el envío antes de sacar el evento de la cola.</li>
+            </ul>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1.25rem" }}>
               <CapabilityCard 
