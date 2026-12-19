@@ -33,7 +33,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-[#080808] text-gray-100 pt-32 pb-24 px-6">
-      <article className="max-w-2xl mx-auto">
+      <article className="max-w-2xl mx-auto" style={{ overflowWrap: "anywhere" }}>
         
         <header className="mb-12">
           <div className="flex flex-wrap gap-2 mb-6">

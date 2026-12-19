@@ -427,9 +427,10 @@ export default function ThreeScene() {
     // 3: OLED (Fase 02) -> 0.72 (Derecha)
     const boardPositionsFrac = [0.72, 0.28, 0.28, 0.72];
 
-    /* ---------- Portada en escritorio: la Raspberry Pi no tapa el texto ---------- */
+    /* ---------- Portada: la Raspberry Pi no tapa el texto ---------- */
     // Escala de escritorio de todas las placas; la Pi solo puede reducirse desde aquí.
     const DESKTOP_SCALE = 1.15;
+    const MOBILE_SCALE = 0.75;
     const HERO_GAP = 24; // px de separación con el texto y los bordes
     let heroFit = { x: xFrac(boardPositionsFrac[0]), y: 0, s: DESKTOP_SCALE };
 
@@ -470,6 +471,12 @@ export default function ThreeScene() {
       const minTop = (Number.isFinite(navBottom) ? navBottom : 64) + HERO_GAP;
       const maxBottom = window.innerHeight - 70; // por encima de "Scroll" y de la etiqueta de la placa
       const maxRight = window.innerWidth - HERO_GAP;
+      if (isMobile) {
+        // En móvil la escena se desplaza con la página: se mide respecto al canvas.
+        const offset = canvas.getBoundingClientRect().top;
+        return [{ L: HERO_GAP, T: lower.B - offset + HERO_GAP, R: maxRight, B: maxBottom }]
+          .filter(r => r.B > r.T);
+      }
       return [
         { L: Math.max(top.R, lower.R) + HERO_GAP, T: minTop, R: maxRight, B: maxBottom },
         { L: lower.R + HERO_GAP, T: top.B + HERO_GAP, R: maxRight, B: maxBottom },
@@ -517,9 +524,22 @@ export default function ThreeScene() {
       return r;
     }
 
+    // En móvil la placa ocupa el espacio reservado bajo los botones (ver .hero en
+    // globals.css): el borde inferior de la escena se alinea con el de la portada.
+    function placeScene() {
+      const wrapper = canvas.parentElement;
+      const hero = document.getElementById('hero');
+      if (!wrapper) return;
+      wrapper.style.top = isMobile && hero
+        ? `${Math.max(0, hero.offsetTop + hero.offsetHeight - window.innerHeight)}px`
+        : '';
+    }
+
     function fitHeroBoard() {
-      heroFit = { x: xFrac(boardPositionsFrac[0]), y: 0, s: DESKTOP_SCALE };
-      if (isMobile) return;
+      placeScene();
+      const heroFrac = isMobile ? 0.5 : boardPositionsFrac[0];
+      const maxScale = isMobile ? MOBILE_SCALE : DESKTOP_SCALE;
+      heroFit = { x: xFrac(heroFrac), y: 0, s: maxScale };
       // Se mide con la cámara en reposo (sin el vaivén del ratón).
       const camPos = camera.position.clone();
       camera.position.set(0, 1.4, camera.position.z);
@@ -530,7 +550,7 @@ export default function ThreeScene() {
       const regions = heroFreeRegions();
       let best: { s: number; region: Rect } | null = null;
       for (const region of regions) {
-        for (let sc = DESKTOP_SCALE; sc >= MIN_SCALE; sc -= 0.02) {
+        for (let sc = maxScale; sc >= MIN_SCALE; sc -= 0.02) {
           const r = piScreenRect(0, 0, sc);
           if (r.R - r.L <= region.R - region.L && r.B - r.T <= region.B - region.T) {
             if (!best || sc > best.s) best = { s: sc, region };
@@ -544,19 +564,27 @@ export default function ThreeScene() {
         best = { s: MIN_SCALE, region: regions.reduce((a, b) => (area(b) > area(a) ? b : a)) };
       }
       if (best) {
-        const { s: sc, region } = best;
-        // Centro horizontal: el de siempre (72 %) si cabe; si no, lo más cerca posible.
-        let x = xFrac(boardPositionsFrac[0]);
+        const { region } = best;
+        let sc = best.s;
+        // Centro horizontal: 72 % en escritorio y 50 % en móvil; si no cabe, lo más cerca posible.
+        let x = xFrac(heroFrac);
         let y = 0;
         const pxPerUnitX = window.innerWidth / viewW;
         const pxPerUnitY = window.innerHeight / (viewW / camera.aspect);
-        for (let it = 0; it < 4; it++) {
+        // Al moverla, la perspectiva cambia su tamaño: si ya no cabe, se reduce y se recoloca.
+        for (;;) {
+          for (let it = 0; it < 4; it++) {
+            const r = piScreenRect(x, y, sc);
+            const w = r.R - r.L, h = r.B - r.T;
+            const cx = Math.min(Math.max((r.L + r.R) / 2, region.L + w / 2), region.R - w / 2);
+            const cy = Math.min(Math.max((r.T + r.B) / 2, region.T + h / 2), region.B - h / 2);
+            x += (cx - (r.L + r.R) / 2) / pxPerUnitX;
+            y -= (cy - (r.T + r.B) / 2) / pxPerUnitY;
+          }
           const r = piScreenRect(x, y, sc);
-          const w = r.R - r.L, h = r.B - r.T;
-          const cx = Math.min(Math.max((r.L + r.R) / 2, region.L + w / 2), region.R - w / 2);
-          const cy = Math.min(Math.max((r.T + r.B) / 2, region.T + h / 2), region.B - h / 2);
-          x += (cx - (r.L + r.R) / 2) / pxPerUnitX;
-          y -= (cy - (r.T + r.B) / 2) / pxPerUnitY;
+          const fits = r.L >= region.L - 1 && r.T >= region.T - 1 && r.R <= region.R + 1 && r.B <= region.B + 1;
+          if (fits || sc - 0.02 < MIN_SCALE) break;
+          sc -= 0.02;
         }
         heroFit = { x, y, s: sc };
       }
@@ -627,7 +655,7 @@ export default function ThreeScene() {
         return;
       }
 
-      const baseScale = isMobile ? 0.75 : 1.15;
+      const baseScale = isMobile ? MOBILE_SCALE : DESKTOP_SCALE;
 
       boards.forEach((b, i) => {
         const w = boardWeights[i];
@@ -638,7 +666,7 @@ export default function ThreeScene() {
 
         // Cada placa permanece en su respectiva columna fija
         const targetFrac = isMobile ? 0.5 : boardPositionsFrac[i];
-        const isHeroPi = i === 0 && !isMobile;
+        const isHeroPi = i === 0;
         const posX = isHeroPi ? heroFit.x : xFrac(targetFrac);
 
         b.g.visible = true;
@@ -672,7 +700,7 @@ export default function ThreeScene() {
       // Actualizar sombra según la placa activa
       const dominantFrac = isMobile ? 0.5 : boardPositionsFrac[dominantBoardIdx];
       shadow.material.opacity = maxWeight * 0.75;
-      const heroPiShadow = dominantBoardIdx === 0 && !isMobile;
+      const heroPiShadow = dominantBoardIdx === 0;
       shadow.position.x = heroPiShadow ? heroFit.x : xFrac(dominantFrac);
       shadow.scale.setScalar(heroPiShadow ? heroFit.s / DESKTOP_SCALE : 1);
 
@@ -684,8 +712,14 @@ export default function ThreeScene() {
     }
     animate();
 
+    let lastW = window.innerWidth, lastH = window.innerHeight;
     const handleResize = () => {
-      isMobile = window.innerWidth <= 768;
+      const w = window.innerWidth, h = window.innerHeight;
+      // En móvil, la barra del navegador cambia un poco el alto al desplazarse: no se recalcula.
+      if (isMobile && w === lastW && Math.abs(h - lastH) < 150) return;
+      lastW = w;
+      lastH = h;
+      isMobile = w <= 768;
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.position.set(0, 1.4, isMobile ? 15 : 12);
       camera.updateProjectionMatrix();
