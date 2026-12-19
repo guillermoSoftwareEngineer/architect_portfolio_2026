@@ -51,11 +51,8 @@ export default function ThreeScene() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
-    if ("outputColorSpace" in renderer) {
-      (renderer as any).outputColorSpace = (THREE as any).SRGBColorSpace;
-    } else if ("outputEncoding" in renderer) {
-      (renderer as any).outputEncoding = (THREE as any).sRGBEncoding;
-    }
+    // three.js 0.128 usa outputEncoding (outputColorSpace llegó en versiones posteriores).
+    renderer.outputEncoding = THREE.sRGBEncoding;
 
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -194,9 +191,6 @@ export default function ThreeScene() {
     const gaugeScreenTex = new THREE.CanvasTexture(gaugeScreenCanvas);
     gaugeScreenTex.minFilter = THREE.LinearFilter;
     gaugeScreenTex.magFilter = THREE.LinearFilter;
-    if ("colorSpace" in gaugeScreenTex) {
-      (gaugeScreenTex as any).colorSpace = (THREE as any).SRGBColorSpace;
-    }
 
     function drawGaugeScreen(t: number) {
       if (!gaugeScreenCtx) return;

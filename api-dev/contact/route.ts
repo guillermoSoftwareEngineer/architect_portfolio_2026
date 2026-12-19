@@ -10,7 +10,7 @@ const contactSchema = z.object({
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const data = contactSchema.parse(body);
+    contactSchema.parse(body);
 
     // TODO: Rate limiting y envíos Resend en Fase 2
     

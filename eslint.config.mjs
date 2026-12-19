@@ -5,6 +5,14 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // El sitio se exporta estático con images.unoptimized: next/image no optimiza nada aquí.
+      "@next/next/no-img-element": "off",
+      // Regla del Pages Router: en app/layout.tsx la fuente se carga en todas las páginas.
+      "@next/next/no-page-custom-font": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

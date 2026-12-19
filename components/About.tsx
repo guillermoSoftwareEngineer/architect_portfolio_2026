@@ -3,7 +3,7 @@ export default function About() {
     <section className="solid" id="about">
       <div className="wrap" style={{ maxWidth: "880px" }}>
         <span className="sec-tag">
-          <b>//</b> Sobre mí
+          <b>{"//"}</b> Sobre mí
         </span>
         <h2 className="sec-title">
           <span className="tt-w">Mi Filosofía</span> <span className="tt-b">de Ingeniería</span>
