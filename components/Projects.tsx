@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
+import CalculadoraCard from "./CalculadoraCard";
 
 export default function Projects() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -164,22 +165,22 @@ export default function Projects() {
                 </div>
               </div>
               
-              <h4>1 · El Desafío</h4>
+              <h4>01 El Desafío</h4>
               <p>
                 Crear un sistema de control de acceso y diagnóstico remoto distribuido. El ESP32 actúa simulando el comportamiento de una máquina industrial o su tarjeta de red, detectando caídas de conexión y reconectando.
               </p>
               
-              <h4>2 · El Enfoque</h4>
+              <h4>02 El Enfoque</h4>
               <p>
                 El ESP32 valida la tarjeta localmente y envía cada evento por HTTP POST. Una capa serverless en Google Apps Script verifica un token antes de escribir en Google Sheets.
               </p>
               
-              <h4>3 · El Resultado Real</h4>
+              <h4>03 El Resultado Real</h4>
               <p>
                 Un MVP funcional capaz de orquestar Control de Acceso y Heartbeats.
               </p>
 
-              <h4>4 · Versión 2</h4>
+              <h4>04 Versión 2</h4>
               <p>
                 La <a href="https://github.com/guillermoSoftwareEngineer/gtech-device-v2" target="_blank" rel="noopener noreferrer">v2 publicada</a> agrega una cola de eventos en memoria, tarjetas guardadas en EEPROM y reconexión WiFi con espera exponencial, sin cambiar de HTTP.
               </p>
@@ -231,6 +232,9 @@ export default function Projects() {
               </div>
             </div>
           </article>
+
+          {/* Oculta en el sitio publicado hasta que exista el video (ver next.config.ts) */}
+          {process.env.CALCULADORA_VISIBLE === "true" && <CalculadoraCard />}
 
           {/* Proyectos futuros ocultos temporalmente hasta contar con evidencia visible
           <article className="p-card">
