@@ -748,6 +748,24 @@ h2.sec-title {
   background: #000;
 }
 
+.p-media .media-empty {
+  height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  background: var(--card);
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: var(--t-tag);
+}
+
+.p-media .media-empty i {
+  font-size: 1.5rem;
+  color: var(--accent-soft);
+}
+
 .zoomable-img {
   cursor: zoom-in;
   transition: opacity .2s;
@@ -895,6 +913,32 @@ h2.sec-title {
 
 @media(max-width: 760px) {
   .p-media { grid-template-columns: 1fr; }
+}
+
+/* Lista numerada de las bitácoras (01, 02...) */
+.num-list {
+  list-style: none;
+  counter-reset: num;
+  color: var(--text);
+  margin: 0 0 2rem;
+  padding: 0;
+  line-height: 1.7;
+}
+
+.num-list li {
+  counter-increment: num;
+  position: relative;
+  padding-left: 2.25rem;
+  margin-bottom: .625rem;
+}
+
+.num-list li::before {
+  content: counter(num, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  color: var(--accent-soft);
 }
 
 /* About */

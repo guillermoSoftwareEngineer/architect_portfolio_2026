@@ -1,6 +1,8 @@
+import { existsSync } from 'node:fs'
 import createMDX from '@next/mdx'
 import type { NextConfig } from 'next'
 
+const hayVideoCalculadora = existsSync('public/videos/calculadora-demo.mp4')
 const isGitHubPages = process.env.GITHUB_PAGES === 'true'
 
 const nextConfig: NextConfig = {
@@ -11,6 +13,11 @@ const nextConfig: NextConfig = {
     output: 'export',
     basePath: '/architect_portfolio_2026',
   }),
+  env: {
+    CALCULADORA_VIDEO: String(hayVideoCalculadora),
+    // Sin video, la calculadora solo se ve en desarrollo (npm run dev).
+    CALCULADORA_VISIBLE: String(hayVideoCalculadora || process.env.NODE_ENV === 'development'),
+  },
   images: {
     unoptimized: true,
   },

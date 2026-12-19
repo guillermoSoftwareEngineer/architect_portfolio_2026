@@ -18,5 +18,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.9,
     },
+    // Se agrega sola cuando la calculadora deja de estar oculta.
+    ...(process.env.CALCULADORA_VISIBLE === 'true' ? [{
+      url: absoluteUrl('/build-logs/calculadora'),
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    }] : []),
   ]
 }
