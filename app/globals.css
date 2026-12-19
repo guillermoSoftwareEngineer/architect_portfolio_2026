@@ -394,7 +394,8 @@ h1 .role {
   right: 5%;
   left: auto;
   bottom: 2.25rem;
-  z-index: 10;
+  /* Debajo de .solid (10): la sección lo tapa a la vez que a la placa. */
+  z-index: 5;
   pointer-events: none;
   font-family: var(--font-mono);
   font-size: var(--t-tag);

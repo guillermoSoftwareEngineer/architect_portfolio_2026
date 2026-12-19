@@ -310,10 +310,10 @@ export default function ThreeScene() {
 
     /* ---------- Catálogo de Hardware (0: Pi, 1: Arduino, 2: ESP32, 3: OLED) ---------- */
     const boards = [
-      { id: 'pi',    g: buildPi(),      scale: 1.05, label: 'RASPBERRY PI 5<br>SoC · GPIO 40p · Edge Node' },
-      { id: 'ardu',  g: buildArduino(), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 · E/S · Automatización' },
-      { id: 'esp',   g: buildEsp(),     scale: 1.32, label: 'ESP32 DEVKIT<br>WiFi · BLE · Micro-eventos' },
-      { id: 'gauge', g: buildGauge(),   scale: 1.62, label: 'MÓDULO OLED DE DATOS<br>I²C · Bar Graph · Métricas en vivo' },
+      { id: 'pi',    g: buildPi(),      scale: 1.05, label: 'RASPBERRY PI 5<br>SoC | GPIO 40p | Edge Node' },
+      { id: 'ardu',  g: buildArduino(), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 | E/S | Automatización' },
+      { id: 'esp',   g: buildEsp(),     scale: 1.32, label: 'ESP32 DEVKIT<br>WiFi | Bluetooth' },
+      { id: 'gauge', g: buildGauge(),   scale: 1.62, label: 'MÓDULO OLED DE DATOS<br>I²C | Bar Graph | Métricas en vivo' },
     ];
 
     boards.forEach(b => {
