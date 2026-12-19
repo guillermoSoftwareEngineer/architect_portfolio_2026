@@ -8,6 +8,7 @@ const LENS_ZOOM = 2.8;   // factor de ampliación real
 interface MermaidChartProps {
   chart: string;
   caption?: string;
+  title?: string;
 }
 
 interface LensState {
@@ -17,7 +18,7 @@ interface LensState {
   contentY: number;
 }
 
-export default function MermaidChart({ chart, caption }: MermaidChartProps) {
+export default function MermaidChart({ chart, caption, title = "Arquitectura ESP32-RFID v1.0" }: MermaidChartProps) {
   const wrapperRef    = useRef<HTMLDivElement>(null); // contenedor del diagrama en modal
   const svgInnerRef   = useRef<HTMLDivElement>(null); // div que contiene el SVG visible
 
@@ -46,12 +47,16 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
           themeVariables: {
             darkMode: true,
             background: "#0F172A",
-            primaryColor: "#312E81",
+            primaryColor: "#1E40AF",
             primaryTextColor: "#F8FAFC",
-            primaryBorderColor: "#6366F1",
+            primaryBorderColor: "#60A5FA",
             lineColor: "#64748B",
-            secondaryColor: "#064E3B",
-            tertiaryColor: "#1E293B",
+            secondaryColor: "#0B1B3A",
+            tertiaryColor: "#0A1020",
+            clusterBkg: "#0A1020",
+            clusterBorder: "#1E3A8A",
+            titleColor: "#CBD5E1",
+            edgeLabelBackground: "#0A1020",
           },
         });
         const id = `mermaid-${Math.random().toString(36).substring(2, 9)}`;
@@ -128,7 +133,7 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
             background: "#0F172A",
             padding: "24px 20px",
             borderRadius: "12px",
-            border: `1px solid ${hovered && svgContent ? "#6366F1" : "#1E293B"}`,
+            border: `1px solid ${hovered && svgContent ? "#3B82F6" : "#1E293B"}`,
             overflowX: "auto",
             display: "flex",
             justifyContent: "center",
@@ -143,11 +148,11 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
             <div style={{
               position: "absolute", top: 10, right: 12,
               display: "flex", alignItems: "center", gap: 5,
-              background: "rgba(99,102,241,0.15)",
-              border: "1px solid rgba(99,102,241,0.4)",
+              background: "rgba(59,130,246,0.15)",
+              border: "1px solid rgba(59,130,246,0.4)",
               borderRadius: 100,
               padding: "3px 10px 3px 7px",
-              fontSize: "0.7rem", color: "#a5b4fc",
+              fontSize: "0.7rem", color: "#93C5FD",
               fontFamily: "monospace", letterSpacing: "0.05em",
               pointerEvents: "none",
               opacity: hovered ? 1 : 0.5,
@@ -241,7 +246,7 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
                   alignItems: "center",
                   gap: "0.6rem",
                   background: "rgba(10,17,32,0.78)",
-                  border: "1px solid rgba(99,102,241,0.35)",
+                  border: "1px solid rgba(59,130,246,0.35)",
                   borderRadius: "16px",
                   padding: "1.1rem 1.6rem",
                   backdropFilter: "blur(6px)",
@@ -250,7 +255,7 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
                   {/* Ícono animado */}
                   <div style={{ position: "relative", width: 40, height: 40 }}>
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                      stroke="#6366F1" strokeWidth="1.8"
+                      stroke="#3B82F6" strokeWidth="1.8"
                       style={{ animation: "lupa-pulse 1.8s ease-in-out infinite" }}>
                       <circle cx="11" cy="11" r="8" />
                       <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -269,7 +274,7 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
                   }}>
                     Mueve el cursor sobre el diagrama
                     <br />
-                    <span style={{ color: "#6366F1", fontWeight: 600 }}>para activar la lupa ×{LENS_ZOOM}</span>
+                    <span style={{ color: "#3B82F6", fontWeight: 600 }}>para activar la lupa ×{LENS_ZOOM}</span>
                   </p>
                 </div>
               </div>
@@ -283,7 +288,7 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
               position: "absolute", bottom: 0, left: 0, right: 0,
               display: "flex", flexDirection: "column", alignItems: "center", gap: "2px",
               padding: "0.5rem 1rem",
-              borderTop: "1px solid rgba(99,102,241,0.15)",
+              borderTop: "1px solid rgba(59,130,246,0.15)",
               background: "rgba(15,23,42,0.9)",
             }}
           >
@@ -295,7 +300,7 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
               <span style={{ color: "#475569" }}>cierra</span>
             </div>
             <span style={{ color: "#334155", fontFamily: "monospace", fontSize: "0.68rem" }}>
-              Arquitectura ESP32-RFID v1.0 · Lupa ×{LENS_ZOOM}
+              {title} | Lupa ×{LENS_ZOOM}
             </span>
           </div>
         </div>
@@ -313,9 +318,9 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
             height: LENS_SIZE,
             borderRadius: "50%",
             overflow: "hidden",
-            border: "2px solid rgba(99,102,241,0.9)",
+            border: "2px solid rgba(59,130,246,0.9)",
             boxShadow: [
-              "0 0 0 1px rgba(99,102,241,0.3)",
+              "0 0 0 1px rgba(59,130,246,0.3)",
               "0 12px 40px rgba(0,0,0,0.75)",
               "inset 0 2px 8px rgba(0,0,0,0.5)",
             ].join(", "),
@@ -355,7 +360,7 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
               position: "absolute",
               left: "50%", top: "calc(50% - 7px)",
               width: 1, height: 14,
-              background: "rgba(99,102,241,0.65)",
+              background: "rgba(59,130,246,0.65)",
               transform: "translateX(-50%)",
             }} />
             {/* línea horizontal */}
@@ -363,7 +368,7 @@ export default function MermaidChart({ chart, caption }: MermaidChartProps) {
               position: "absolute",
               top: "50%", left: "calc(50% - 7px)",
               height: 1, width: 14,
-              background: "rgba(99,102,241,0.65)",
+              background: "rgba(59,130,246,0.65)",
               transform: "translateY(-50%)",
             }} />
           </div>
@@ -394,8 +399,8 @@ function LupaIcon({ size = 14 }: { size?: number }) {
 }
 
 const kbdStyle: React.CSSProperties = {
-  background: "rgba(99,102,241,0.15)",
-  border: "1px solid rgba(99,102,241,0.3)",
+  background: "rgba(59,130,246,0.15)",
+  border: "1px solid rgba(59,130,246,0.3)",
   borderRadius: 4, padding: "0 5px",
   fontFamily: "monospace", fontSize: "0.72rem",
 };

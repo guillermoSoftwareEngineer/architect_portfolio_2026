@@ -181,10 +181,10 @@ export default function ESP32BuildLog() {
   end
 
   %% Estilos para coherencia visual con el portafolio
-  classDef edge fill:#064E3B,stroke:#10B981,stroke-width:2px,color:#F8FAFC
-  classDef backend fill:#312E81,stroke:#6366F1,stroke-width:2px,color:#F8FAFC
-  classDef data fill:#1E293B,stroke:#475569,stroke-width:1px,color:#E2E8F0
-  classDef consumer fill:#78350F,stroke:#F59E0B,stroke-width:2px,color:#F8FAFC
+  classDef edge fill:#0B1B3A,stroke:#3B82F6,stroke-width:2px,color:#F8FAFC
+  classDef backend fill:#1E40AF,stroke:#60A5FA,stroke-width:2px,color:#F8FAFC
+  classDef data fill:#05080F,stroke:#3B82F6,stroke-width:1px,color:#F8FAFC
+  classDef consumer fill:#172554,stroke:#93C5FD,stroke-width:2px,color:#F8FAFC
 
   class A,B edge;
   class C,D,E backend;
@@ -217,7 +217,7 @@ export default function ESP32BuildLog() {
 
             <div style={{ marginBottom: "2rem" }}>
               <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
-                1 · La ilusión de la conectividad constante
+                01 La ilusión de la conectividad constante
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
                 <strong>El Problema:</strong> Si el dispositivo consulta la nube para cada acceso, depende de la red y responde más lento.
@@ -229,7 +229,7 @@ export default function ESP32BuildLog() {
 
             <div style={{ marginBottom: "2rem" }}>
               <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
-                2 · Latencia y límites en la capa Serverless
+                02 Latencia y límites en la capa Serverless
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
                 <strong>El Problema:</strong> Las herramientas gratuitas como Google Apps Script tienen límites de ejecución y una latencia inicial (cold start) que puede hacer que un POST del ESP32 falle o se agote el tiempo de espera.
@@ -247,7 +247,7 @@ http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);`}
 
             <div>
               <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
-                3 · De los datos crudos a la información útil
+                03 De los datos crudos a la información útil
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
                 <strong>El Problema:</strong> Una hoja de cálculo de logs no facilita un diagnóstico rápido o una auditoría técnica.
@@ -267,11 +267,11 @@ http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);`}
               Los entornos operativos reales no perdonan la sobreingeniería; requieren soluciones pragmáticas y fáciles de mantener.
             </p>
 
-            <ul style={{ color: "var(--text)", margin: "0 0 2rem", paddingLeft: "1.25rem", lineHeight: 1.7 }}>
+            <ol className="num-list">
               <li>Validar en el dispositivo no basta: también hay que decidir qué hacer sin red.</li>
               <li>Pendiente en la v1: la lógica del pulsador de diagnóstico está invertida.</li>
               <li>Pendiente en la v2: confirmar el envío antes de sacar el evento de la cola.</li>
-            </ul>
+            </ol>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1.25rem" }}>
               <CapabilityCard 
