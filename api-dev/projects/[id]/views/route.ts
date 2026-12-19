@@ -9,7 +9,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     // await prisma.project.update({ where: { id: projectId }, data: { views: { increment: 1 } } })
 
     return NextResponse.json({ success: true, data: { viewsUpdated: true, id: projectId } });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ success: false, error: "Failed to update views" }, { status: 500 });
   }
 }

@@ -108,7 +108,7 @@ export default function Home() {
         });
 
         // Animaciones de scroll para las tarjetas de secciones sólidas
-        gsap.utils.toArray('.a-card, .p-card, .about-block').forEach((el: any) => {
+        gsap.utils.toArray<HTMLElement>('.a-card, .p-card, .about-block').forEach((el) => {
           gsap.from(el, {
             opacity: 0,
             y: 24,

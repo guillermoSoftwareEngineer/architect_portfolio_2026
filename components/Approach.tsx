@@ -3,7 +3,7 @@ export default function Approach() {
     <section className="solid" id="approach">
       <div className="wrap">
         <span className="sec-tag">
-          <b>//</b> Enfoque &amp; Diferenciadores
+          <b>{"//"}</b> Enfoque &amp; Diferenciadores
         </span>
         <h2 className="sec-title">
           <span className="tt-w">Criterios de</span>{" "}

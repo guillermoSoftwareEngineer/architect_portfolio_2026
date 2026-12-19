@@ -94,7 +94,7 @@ export default function Projects() {
     <section className="solid" id="projects">
       <div className="wrap">
         <span className="sec-tag">
-          <b>//</b> Portfolio
+          <b>{"//"}</b> Portfolio
         </span>
         <h2 className="sec-title">
           <span className="tt-w">Evidencia de</span> <span className="tt-b">Capacidad</span>

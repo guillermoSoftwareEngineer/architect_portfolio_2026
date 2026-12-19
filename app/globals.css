@@ -394,7 +394,8 @@ h1 .role {
   right: 5%;
   left: auto;
   bottom: 2.25rem;
-  z-index: 10;
+  /* Debajo de .solid (10): la sección lo tapa a la vez que a la placa. */
+  z-index: 5;
   pointer-events: none;
   font-family: var(--font-mono);
   font-size: var(--t-tag);
@@ -1094,7 +1095,17 @@ footer p {
   }
   .nav-links.open { display: flex; }
   .menu-btn { display: flex; z-index: 101; }
-  .hero { padding-top: 5.5rem; }
+  /* Espacio propio para la placa 3D bajo los botones: no queda detrás del texto. */
+  .hero {
+    align-items: flex-start;
+    padding-top: 6.5rem;
+    padding-bottom: 17rem;
+  }
+  .scene-wrapper {
+    position: absolute;
+    bottom: auto;
+    height: 100vh;
+  }
   .approach-grid { grid-template-columns: 1fr; }
   
   /* Desactivar sticky y apilar tarjetas normalmente en móviles */

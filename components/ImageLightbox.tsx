@@ -75,7 +75,6 @@ function LightboxOverlay({ src, alt, onClose }: { src: string; alt: string; onCl
           animation: "lightbox-scale-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src.startsWith("http") ? src : (process.env.__NEXT_ROUTER_BASEPATH || "") + src}
           alt={alt}
@@ -113,10 +112,6 @@ function LightboxOverlay({ src, alt, onClose }: { src: string; alt: string; onCl
 
 export default function ImageLightbox({ src, alt, width, height, className }: ImageLightboxProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  // Necesario para evitar hydration mismatch con createPortal
-  useEffect(() => { setMounted(true); }, []);
 
   const open = useCallback(() => {
     setIsOpen(true);
@@ -171,7 +166,7 @@ export default function ImageLightbox({ src, alt, width, height, className }: Im
       </div>
 
       {/* Portal — renderizado fuera del árbol, sin layout shift */}
-      {mounted && isOpen && (
+      {isOpen && (
         <LightboxOverlay src={src} alt={alt} onClose={close} />
       )}
     </>

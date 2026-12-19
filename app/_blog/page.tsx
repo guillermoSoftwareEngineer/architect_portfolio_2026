@@ -30,7 +30,7 @@ export default async function BlogPage() {
 
         {posts.length === 0 ? (
           <div className="glass-panel p-12 text-center border border-dashed border-white/10">
-            <p className="text-gray-500 font-mono text-sm mb-2">// próximamente</p>
+            <p className="text-gray-500 font-mono text-sm mb-2">{"// próximamente"}</p>
             <p className="text-gray-400">El primer Build Log está en construcción.</p>
           </div>
         ) : (
