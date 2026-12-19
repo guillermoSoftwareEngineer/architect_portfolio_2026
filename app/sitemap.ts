@@ -3,7 +3,8 @@ import { absoluteUrl } from '@/lib/site'
 
 export const dynamic = 'force-static'
 
-// El blog queda fuera del sitemap hasta que su contenido se muestre con formato.
+// El blog está oculto en app/_blog (carpeta privada: Next no genera sus páginas).
+// Para publicarlo: renombrarla a app/blog y agregarlo aquí.
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
