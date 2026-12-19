@@ -9,6 +9,8 @@ OllamaSetup.exe
 *.exe
 AGENTS.md
 CLAUDE.md
+CLAUDE.local.md
+INSTRUCCIONES_CLAUDE_CODE.md
 *.db
 *.db-journal
 .DS_Store
