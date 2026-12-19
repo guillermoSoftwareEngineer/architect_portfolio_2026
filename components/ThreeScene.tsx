@@ -3,6 +3,10 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
+// Los colores de las placas se eligieron sin conversión automática a espacio lineal
+// (así funcionaba three.js 0.128). Desactivarla conserva su aspecto.
+THREE.ColorManagement.enabled = false;
+
 export type PhaseType = 'hero' | '0' | '1' | '2' | 'none';
 
 export default function ThreeScene() {
@@ -51,8 +55,7 @@ export default function ThreeScene() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
-    // three.js 0.128 usa outputEncoding (outputColorSpace llegó en versiones posteriores).
-    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -62,16 +65,18 @@ export default function ThreeScene() {
     camera.position.set(0, 1.4, isMobile ? 15 : 12);
 
     /* ---------- Iluminación de estudio ---------- */
-    scene.add(new THREE.AmbientLight(0xB8C4D6, 0.4));
-    const key = new THREE.DirectionalLight(0xFFFFFF, 1.1);
+    // Desde three.js 0.155 las luces usan unidades físicas: π equivale a la intensidad 1 anterior.
+    const LIGHT = Math.PI;
+    scene.add(new THREE.AmbientLight(0xB8C4D6, 0.4 * LIGHT));
+    const key = new THREE.DirectionalLight(0xFFFFFF, 1.1 * LIGHT);
     key.position.set(6, 9, 7);
     scene.add(key);
 
-    const fill = new THREE.DirectionalLight(0x8FA3BF, 0.35);
+    const fill = new THREE.DirectionalLight(0x8FA3BF, 0.35 * LIGHT);
     fill.position.set(-7, 2, 4);
     scene.add(fill);
 
-    const rim = new THREE.DirectionalLight(0x3B82F6, 0.35);
+    const rim = new THREE.DirectionalLight(0x3B82F6, 0.35 * LIGHT);
     rim.position.set(-4, 6, -8);
     scene.add(rim);
 
