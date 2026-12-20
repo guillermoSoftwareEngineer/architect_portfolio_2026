@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { buildArduino } from "./arduinoModel";
 import { buildDevice, type Device } from "./deviceModel";
 import { createKit } from "./modelKit";
+import { buildOled } from "./oledModel";
 import { buildRaspberry } from "./raspberryModel";
 import { NOTA_DISPOSITIVO, PIEZAS } from "@/lib/dispositivo";
 import { clamp01 } from "@/lib/explode";
@@ -89,136 +90,6 @@ export default function ThreeScene() {
     rim.position.set(-4, 6, -8);
     scene.add(rim);
 
-    /* ---------- Materiales base (colores reales de hardware) ---------- */
-    const M = {
-      black:   new THREE.MeshStandardMaterial({ color: 0x171A1F, roughness: 0.6,  metalness: 0.25, transparent: true }),
-      gold:    new THREE.MeshStandardMaterial({ color: 0xD2A24C, roughness: 0.28, metalness: 1,   transparent: true }),
-      tan:     new THREE.MeshStandardMaterial({ color: 0xC89B6A, roughness: 0.6,  metalness: 0.1,  transparent: true }),
-      // módulo OLED de datos
-      pcbGauge:    new THREE.MeshStandardMaterial({ color: 0x0c56d6, roughness: 0.55, metalness: 0.08,  transparent: true }),
-      silkFrame:   new THREE.MeshStandardMaterial({ color: 0xeef1f6, roughness: 0.55, metalness: 0.05, transparent: true }),
-      bezelGauge:  new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.5,  metalness: 0.3,  transparent: true }),
-      screenBg:    new THREE.MeshStandardMaterial({ color: 0x030509, roughness: 0.7, metalness: 0, emissive: new THREE.Color(0x050912), emissiveIntensity: 0.3, transparent: true }),
-      barBlue:     new THREE.MeshStandardMaterial({ color: 0x2f6fe0, roughness: 0.35, metalness: 0, emissive: new THREE.Color(0x3b82f6), emissiveIntensity: 0.85, transparent: true }),
-      barCyan:     new THREE.MeshStandardMaterial({ color: 0x17b8d6, roughness: 0.35, metalness: 0, emissive: new THREE.Color(0x22d3ee), emissiveIntensity: 0.85, transparent: true }),
-      barViolet:   new THREE.MeshStandardMaterial({ color: 0x8b6ef0, roughness: 0.35, metalness: 0, emissive: new THREE.Color(0xa78bfa), emissiveIntensity: 0.8, transparent: true }),
-    };
-
-    function roundedPCB(w: number, h: number, r: number, mat: THREE.Material, t = 0.16) {
-      const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
-      s.moveTo(x, y + r);
-      s.lineTo(x, y + h - r); s.absarc(x + r, y + h - r, r, Math.PI, Math.PI / 2, true);
-      s.lineTo(x + w - r, y + h); s.absarc(x + w - r, y + h - r, r, Math.PI / 2, 0, true);
-      s.lineTo(x + w, y + r); s.absarc(x + w - r, y + r, r, 0, -Math.PI / 2, true);
-      s.lineTo(x + r, y); s.absarc(x + r, y + r, r, -Math.PI / 2, -Math.PI, true);
-      const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 24 });
-      const mesh = new THREE.Mesh(g, mat);
-      mesh.rotation.x = -Math.PI / 2;
-      return mesh;
-    }
-
-    function box(w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, parent: THREE.Group) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      m.position.set(x, y, z); parent.add(m); return m;
-    }
-
-    function cyl(r: number, h: number, mat: THREE.Material, x: number, y: number, z: number, parent: THREE.Group, rx = 0, rz = 0) {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), mat);
-      m.rotation.x = rx; m.rotation.z = rz; m.position.set(x, y, z); parent.add(m); return m;
-    }
-
-    const T = 0.16;
-
-    /* ---------- Módulo OLED de Datos (Alta Definición) ---------- */
-    const gaugeScreenCanvas = document.createElement('canvas');
-    gaugeScreenCanvas.width = 600;
-    gaugeScreenCanvas.height = 324;
-    const gaugeScreenCtx = gaugeScreenCanvas.getContext('2d');
-    const gaugeScreenTex = new THREE.CanvasTexture(gaugeScreenCanvas);
-    gaugeScreenTex.minFilter = THREE.LinearFilter;
-    gaugeScreenTex.magFilter = THREE.LinearFilter;
-
-    function drawGaugeScreen(t: number) {
-      if (!gaugeScreenCtx) return;
-      const w = gaugeScreenCanvas.width, h = gaugeScreenCanvas.height;
-      const ctx = gaugeScreenCtx;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#03050a';
-      ctx.fillRect(0, 0, w, h);
-
-      const barColors = ['#22d3ee', '#3b82f6', '#a78bfa', '#22d3ee', '#3b82f6', '#a78bfa', '#22d3ee'];
-      const n = barColors.length;
-      const pad = w * 0.09;
-      const usableW = w - pad * 2;
-      const slot = usableW / n;
-      const barW = slot * 0.6;
-      const baseline = h * 0.82;
-      for (let i = 0; i < n; i++) {
-        const bh = (Math.sin(t * 1.7 + i * 0.8) * 0.5 + 0.5) * h * 0.56 + h * 0.07;
-        const bx = pad + i * slot + (slot - barW) / 2;
-        ctx.fillStyle = barColors[i];
-        ctx.shadowColor = barColors[i];
-        ctx.shadowBlur = 12;
-        ctx.fillRect(bx, baseline - bh, barW, bh);
-      }
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(148,197,255,.65)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(pad * 0.55, baseline + 3);
-      ctx.lineTo(w - pad * 0.55, baseline + 3);
-      ctx.stroke();
-
-      gaugeScreenTex.needsUpdate = true;
-    }
-    drawGaugeScreen(0);
-
-    function buildGauge() {
-      const g = new THREE.Group();
-      const W = 2.8, H = 3.0;
-
-      g.add(roundedPCB(W, H, 0.16, M.pcbGauge));
-
-      const screenCz = -0.34;
-      const scrW = 1.9, scrH = 0.95;
-
-      const bezelWall = 0.285;
-      const bezelH = 0.22;
-      const bezelBaseY = T + 0.022;
-      const bezelMidY = bezelBaseY + bezelH / 2;
-      const outerW = scrW + bezelWall * 2, outerH = scrH + bezelWall * 2;
-
-      box(outerW, bezelH, bezelWall, M.bezelGauge, 0, bezelMidY, screenCz - scrH / 2 - bezelWall / 2, g);
-      box(outerW, bezelH, bezelWall, M.bezelGauge, 0, bezelMidY, screenCz + scrH / 2 + bezelWall / 2, g);
-      box(bezelWall, bezelH, scrH,   M.bezelGauge, -scrW / 2 - bezelWall / 2, bezelMidY, screenCz, g);
-      box(bezelWall, bezelH, scrH,   M.bezelGauge,  scrW / 2 + bezelWall / 2, bezelMidY, screenCz, g);
-      box(scrW, 0.02, scrH, M.screenBg, 0, bezelBaseY + 0.01, screenCz, g);
-
-      box(outerW + 0.15, 0.03, outerH + 0.15, M.silkFrame, 0, T + 0.01, screenCz, g);
-
-      const screenMat = new THREE.MeshBasicMaterial({ map: gaugeScreenTex, transparent: true });
-      screenMat.userData.base = 1;
-      const screenY = bezelBaseY + bezelH - 0.06;
-      box(scrW - 0.06, 0.015, scrH - 0.06, screenMat, 0, screenY, screenCz, g);
-
-      const connCz = screenCz + outerH / 2 + 0.1;
-      box(1.05, 0.055, 0.16, M.silkFrame, 0, T + 0.05, connCz, g);
-      const ribbonCz = connCz + 0.4;
-      box(1.0, 0.04, 0.62, M.black, 0, T + 0.028, ribbonCz, g);
-      box(0.09, 0.045, 0.62, M.tan, -0.51, T + 0.03, ribbonCz, g);
-      box(0.09, 0.045, 0.62, M.tan,  0.51, T + 0.03, ribbonCz, g);
-
-      [[-W / 2 + 0.28, -H / 2 + 0.3], [W / 2 - 0.28, -H / 2 + 0.3], [-W / 2 + 0.28, H / 2 - 0.26], [W / 2 - 0.28, H / 2 - 0.26]].forEach(([sx, sy]) => {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.032, 16, 24), M.gold);
-        ring.rotation.x = Math.PI / 2; ring.position.set(sx, T + 0.02, sy); g.add(ring);
-      });
-
-      box(0.95, 0.13, 0.15, M.black, 0, T + 0.065, -H / 2 + 0.22, g);
-      for (let i = 0; i < 4; i++) cyl(0.02, 0.3, M.gold, -0.33 + i * 0.22, T + 0.2, -H / 2 + 0.22, g);
-
-      return g;
-    }
-
     /* ---------- Sombra de contacto ---------- */
     const shadowTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 512;
@@ -241,13 +112,14 @@ export default function ThreeScene() {
     // Con movimiento reducido o en móvil no hay placas en las fases: no hace falta construirlas.
     const onlyHero = reduceMotion || isMobile;
     const device: Device | null = onlyHero ? null : buildDevice(kit);
+    const oled = onlyHero ? null : buildOled(kit);
 
     /* ---------- Catálogo de Hardware (0: Pi, 1: Arduino, 2: dispositivo RFID, 3: OLED) ---------- */
     const boards = [
       { id: 'pi',    g: buildRaspberry(kit), scale: 1.05, label: 'RASPBERRY PI 5<br>SoC | GPIO 40p | Edge Node' },
       { id: 'ardu',  g: onlyHero ? new THREE.Group() : buildArduino(kit), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 | E/S | Automatización' },
       { id: 'rfid',  g: device?.root ?? new THREE.Group(), scale: 1, label: `DISPOSITIVO RFID CON ESP32<br>${NOTA_DISPOSITIVO}` },
-      { id: 'gauge', g: buildGauge(),   scale: 1.62, label: 'MÓDULO OLED DE DATOS<br>I²C | Gráfico de barras' },
+      { id: 'gauge', g: oled?.root ?? new THREE.Group(), scale: 1.62, label: 'MÓDULO OLED<br>I²C | Gráfico de barras' },
     ];
 
     boards.forEach(b => {
@@ -535,7 +407,7 @@ export default function ThreeScene() {
         : card.classList.contains('left')
           ? { L: cardL + card.offsetWidth + 28, T: top, R: W - 24, B: bottom }
           : { L: 24, T: top, R: cardL - 28, B: bottom };
-      return { region };
+      return { region, stacked };
     }
 
     /* ---------- Portada y fases 01 y 02: la placa cabe completa en cualquier ángulo de su giro ---------- */
@@ -547,10 +419,15 @@ export default function ThreeScene() {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
         m.updateMatrix();
+        const toBoard = m.matrix.clone();
+        for (let p = m.parent; p && p !== g; p = p.parent) {
+          p.updateMatrix();
+          toBoard.premultiply(p.matrix);
+        }
         m.geometry.computeBoundingBox();
         const bb = m.geometry.boundingBox!;
         for (let k = 0; k < 8; k++) {
-          _v.set(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrix);
+          _v.set(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z).applyMatrix4(toBoard);
           const y = Math.round(_v.y * 20) / 20;
           byHeight.set(y, Math.max(byHeight.get(y) ?? 0, Math.hypot(_v.x, _v.z)));
         }
@@ -562,7 +439,7 @@ export default function ThreeScene() {
     function spinRect(i: number, f: Fit): Rect {
       const scale = boards[i].scale * f.s;
       let r = EMPTY;
-      for (const tilt of [0.36, 0.48]) {
+      for (const tilt of i === 3 ? [-0.06, 0.06] : [0.36, 0.48]) {
         const c = Math.cos(tilt), n = Math.sin(tilt);
         for (const [y, radius] of spinProfiles[i]) {
           for (let a = 0; a < Math.PI * 2; a += Math.PI / 16) {
@@ -581,7 +458,9 @@ export default function ThreeScene() {
         const zone = phaseRegion(phase);
         if (!zone || !spinProfiles[i].length) continue;
         const { L, T, R, B } = zone.region;
-        spinFits[i] = fitIn(f => spinRect(i, f), { L: L + SWAY, T: T + SWAY, R: R - SWAY, B: B - SWAY }, DESKTOP_SCALE);
+        // El OLED es alto: en tabletas aprovecha parte de los 48 px libres sobre la tarjeta.
+        const bottom = i === 3 && zone.stacked ? B + 4 : B - SWAY;
+        spinFits[i] = fitIn(f => spinRect(i, f), { L: L + SWAY, T: T + SWAY, R: R - SWAY, B: bottom }, DESKTOP_SCALE);
       }
     }
 
@@ -820,7 +699,10 @@ export default function ThreeScene() {
         const progressRot = localScrollProgress * Math.PI * 0.4;
         // La Pi empieza con los puertos USB y Ethernet hacia el frente.
         b.g.rotation.y = idle + (isHeroPi ? -1.9 : i * 1.4) + progressRot;
-        b.g.rotation.x = 0.42 + Math.sin(localScrollProgress * Math.PI * 2) * 0.06;
+        // El modelo del OLED ya viene levantado hacia el frente; las demás placas se inclinan aquí.
+        b.g.rotation.x = (i === 3 ? 0 : 0.42) + Math.sin(localScrollProgress * Math.PI * 2) * 0.06;
+        // El OLED se mece hacia quien mira, en lugar de dar la vuelta: su gráfico siempre se lee.
+        if (i === 3) b.g.rotation.y = -0.25 + (reduceMotion ? 0 : Math.sin(t * 0.4) * 0.38) + (localScrollProgress - 0.5) * 0.3;
 
         if (i === 2 && device) {
           // Sigue al scroll con suavidad (ver el recorrido en lib/escena.ts).
@@ -841,7 +723,7 @@ export default function ThreeScene() {
         }
 
         if (i === 3 && !reduceMotion) {
-          drawGaugeScreen(t);
+          oled?.draw(t);
         }
 
         // Aplicar opacidad exacta a todos los materiales de la placa
@@ -910,6 +792,7 @@ export default function ThreeScene() {
       window.removeEventListener('3d-phase-update', handlePhaseEvent);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
+      oled?.dispose();
       kit.dispose();
       renderer.dispose();
       boards.forEach(b => {
@@ -928,7 +811,6 @@ export default function ThreeScene() {
       shadow.geometry.dispose();
       (shadow.material as THREE.Material).dispose();
       shadowTex.dispose();
-      gaugeScreenTex.dispose();
     };
   }, []);
 
