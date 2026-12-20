@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { PiezaId } from "@/lib/dispositivo";
 import { clamp01, stageProgress } from "@/lib/explode";
+import type { Kit } from "./modelKit";
 
 const STAGES = 4;
 const TOP = 0.42; // cara superior de la protoboard
@@ -19,31 +19,8 @@ type Part = {
 };
 
 // Dispositivo RFID versión 1, con geometría propia. Escala: 1 unidad = 20 mm aprox.
-export function buildDevice(renderer: THREE.WebGLRenderer) {
+export function buildDevice({ envMap, color, canvasTexture }: Kit) {
   const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-
-  // Los reflejos se aplican solo a estos materiales, no a las demás placas.
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.04);
-  room.dispose();
-  pmrem.dispose();
-
-  const color = (hex: number) => new THREE.Color(hex).convertSRGBToLinear();
-
-  function canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
-    const el = document.createElement("canvas");
-    el.width = w;
-    el.height = h;
-    const ctx = el.getContext("2d");
-    if (ctx) draw(ctx);
-    const tex = new THREE.CanvasTexture(el);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    textures.push(tex);
-    return tex;
-  }
 
   const parts: Part[] = [];
 
@@ -62,7 +39,7 @@ export function buildDevice(renderer: THREE.WebGLRenderer) {
     // Cada pieza crea sus propios materiales: resaltar una no cambia las demás.
     const mat = (hex: number, roughness: number, metalness: number, extra: THREE.MeshStandardMaterialParameters = {}) => {
       const m = new THREE.MeshStandardMaterial({
-        color: color(hex), roughness, metalness, transparent: true, envMap: env.texture, envMapIntensity: 0.4, ...extra,
+        color: color(hex), roughness, metalness, transparent: true, envMap, envMapIntensity: 0.4, ...extra,
       });
       m.userData.base = extra.opacity ?? 1;
       if (!extra.emissive) {
@@ -283,13 +260,8 @@ export function buildDevice(renderer: THREE.WebGLRenderer) {
   }
   set(0);
 
-  // Geometrías y materiales los libera la escena al recorrer el grupo.
-  function dispose() {
-    textures.forEach((t) => t.dispose());
-    env.dispose();
-  }
-
-  return { root, parts, set, dispose };
+  // Geometrías y materiales los libera la escena al recorrer el grupo; las texturas, el kit.
+  return { root, parts, set };
 }
 
 export type Device = ReturnType<typeof buildDevice>;

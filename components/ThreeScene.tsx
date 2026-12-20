@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { buildArduino } from "./arduinoModel";
 import { buildDevice, type Device } from "./deviceModel";
+import { createKit } from "./modelKit";
 import { NOTA_DISPOSITIVO, PIEZAS } from "@/lib/dispositivo";
 import { clamp01 } from "@/lib/explode";
 import { estadoDispositivo, lastPhase, type PhaseType } from "@/lib/escena";
@@ -89,7 +91,6 @@ export default function ThreeScene() {
     /* ---------- Materiales base (colores reales de hardware) ---------- */
     const M = {
       pcbPi:   new THREE.MeshStandardMaterial({ color: 0x0F8A34, roughness: 0.5,  metalness: 0.15, transparent: true }),
-      pcbArdu: new THREE.MeshStandardMaterial({ color: 0x0B7279, roughness: 0.55, metalness: 0.15, transparent: true }),
       metal:   new THREE.MeshStandardMaterial({ color: 0xC9CED6, roughness: 0.32, metalness: 0.92, transparent: true }),
       metalDk: new THREE.MeshStandardMaterial({ color: 0x8A919C, roughness: 0.42, metalness: 0.85, transparent: true }),
       black:   new THREE.MeshStandardMaterial({ color: 0x171A1F, roughness: 0.6,  metalness: 0.25, transparent: true }),
@@ -170,26 +171,6 @@ export default function ThreeScene() {
       box(1.2, 0.12, 1.1, M.metalDk, 0.4, -0.1, -2.5, g);
       box(0.12, 0.08, 0.12, M.ledG, -3.4, T + 0.04, -1.9, g);
       box(0.12, 0.08, 0.12, M.ledO, -3.1, T + 0.04, -1.9, g);
-      return g;
-    }
-
-    function buildArduino() {
-      const g = new THREE.Group();
-      g.add(roundedPCB(6.86, 5.34, 0.35, M.pcbArdu));
-      box(1.15, 1.1, 1.65, M.metal, -3.5, T + 0.5, 1.2, g);
-      cyl(0.42, 0.95, M.black, -3.45, T + 0.4, -1.3, g, 0, Math.PI / 2);
-      box(3.1, 0.3, 0.75, M.black, 0.4, T + 0.15, -1.9, g);
-      box(2.6, 0.5, 0.45, M.black, -1.2, T + 0.25, 2.35, g);
-      box(1.9, 0.5, 0.45, M.black, 1.6, T + 0.25, 2.35, g);
-      box(2.6, 0.5, 0.45, M.black, -1.2, T + 0.25, -2.35, g);
-      box(1.9, 0.5, 0.45, M.black, 1.6, T + 0.25, -2.35, g);
-      box(0.5, 0.18, 0.28, M.metal, -2.4, T + 0.09, 0.2, g);
-      box(0.4, 0.25, 0.4, M.metalDk, -2.6, T + 0.12, 1.9, g);
-      box(0.5, 0.3, 0.4, M.black, 2.9, T + 0.15, -1.2, g);
-      box(0.14, 0.1, 0.14, M.ledG, -1.9, T + 0.05, 1.6, g);
-      box(0.14, 0.1, 0.14, M.ledO, -1.6, T + 0.05, 1.6, g);
-      box(0.6, 0.3, 0.5, M.metalDk, -2.5, T + 0.15, -1.3, g);
-      cyl(0.18, 0.45, M.black, -1.6, T + 0.22, -1.2, g);
       return g;
     }
 
@@ -301,15 +282,16 @@ export default function ThreeScene() {
     shadow.position.y = -3.4;
     scene.add(shadow);
 
-    // Con movimiento reducido o en móvil se muestra su imagen: no hace falta construirlo.
-    const device: Device | null = reduceMotion || isMobile ? null : buildDevice(renderer);
+    // Con movimiento reducido o en móvil no hay placas en las fases: no hace falta construirlas.
+    const kit = reduceMotion || isMobile ? null : createKit(renderer);
+    const device: Device | null = kit && buildDevice(kit);
 
     /* ---------- Catálogo de Hardware (0: Pi, 1: Arduino, 2: dispositivo RFID, 3: OLED) ---------- */
     const boards = [
       { id: 'pi',    g: buildPi(),      scale: 1.05, label: 'RASPBERRY PI 5<br>SoC | GPIO 40p | Edge Node' },
-      { id: 'ardu',  g: buildArduino(), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 | E/S | Automatización' },
+      { id: 'ardu',  g: kit ? buildArduino(kit) : new THREE.Group(), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 | E/S | Automatización' },
       { id: 'rfid',  g: device?.root ?? new THREE.Group(), scale: 1, label: `DISPOSITIVO RFID CON ESP32<br>${NOTA_DISPOSITIVO}` },
-      { id: 'gauge', g: buildGauge(),   scale: 1.62, label: 'MÓDULO OLED DE DATOS<br>I²C | Bar Graph | Métricas en vivo' },
+      { id: 'gauge', g: buildGauge(),   scale: 1.62, label: 'MÓDULO OLED DE DATOS<br>I²C | Gráfico de barras' },
     ];
 
     boards.forEach(b => {
@@ -663,7 +645,7 @@ export default function ThreeScene() {
     function fitSpinningBoards() {
       for (const [phase, i] of [[0, 1], [1, 3]]) {
         const zone = phaseRegion(phase);
-        if (!zone) continue;
+        if (!zone || !spinProfiles[i].length) continue;
         const { L, T, R, B } = zone.region;
         const m = 12; // margen para el vaivén y el movimiento del ratón
         spinFits[i] = fitIn(f => spinRect(i, f), { L: L + m, T: T + m, R: R - m, B: B - m }, DESKTOP_SCALE);
@@ -1032,7 +1014,7 @@ export default function ThreeScene() {
       window.removeEventListener('3d-phase-update', handlePhaseEvent);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
-      device?.dispose();
+      kit?.dispose();
       renderer.dispose();
       boards.forEach(b => {
         b.g.traverse(o => {
