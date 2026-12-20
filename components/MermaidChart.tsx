@@ -131,7 +131,8 @@ export default function MermaidChart({ chart, caption, title = "Arquitectura ESP
           onMouseLeave={() => setHovered(false)}
           style={{
             background: "#0F172A",
-            padding: "24px 20px",
+            // El aviso ocupa la franja superior: así no tapa el diagrama.
+            padding: svgContent ? "48px 20px 24px" : "24px 20px",
             borderRadius: "12px",
             border: `1px solid ${hovered && svgContent ? "#3B82F6" : "#1E293B"}`,
             overflowX: "auto",

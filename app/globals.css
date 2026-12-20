@@ -849,6 +849,12 @@ h2.sec-title {
   margin-bottom: 1.125rem;
 }
 
+.p-body p a {
+  color: var(--accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .p-body code {
   font-family: var(--font-mono);
   font-size: var(--t-small);
