@@ -4,7 +4,9 @@ import { useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { dispatchPhase } from "../lib/escena";
 import ThreeBackground from "../components/ThreeBackground";
+import DeviceFigure from "../components/DeviceFigure";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import Approach from "../components/Approach";
@@ -21,14 +23,6 @@ export default function Home() {
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isDesktop = window.innerWidth > 768;
-
-    const dispatchPhase = (phase: string, progress = 0) => {
-      window.dispatchEvent(
-        new CustomEvent('3d-phase-update', {
-          detail: { phase, progress }
-        })
-      );
-    };
 
     const ctx = gsap.context(() => {
       if (!reduceMotion) {
@@ -60,6 +54,12 @@ export default function Home() {
           gsap.set(cards[0], { opacity: 1, y: 0, pointerEvents: 'auto', display: 'block' });
           gsap.set(cards[1], { opacity: 0, y: 30, pointerEvents: 'none', display: 'block' });
           gsap.set(cards[2], { opacity: 0, y: 30, pointerEvents: 'none', display: 'block' });
+          gsap.set('.device-figure', { opacity: 0 });
+
+          // El recorrido mide 400svh. Las fases 01 y 02 ocupan la misma distancia de scroll que
+          // cuando medía 300svh (K), y el resto queda para separar el dispositivo en la fase 03.
+          const K = 2 / 3;
+          const F1 = 0.33 * K, F2 = 0.67 * K;
 
           const tl = gsap.timeline({
             scrollTrigger: {
@@ -69,12 +69,12 @@ export default function Home() {
               scrub: 0.3,
               onUpdate: (self) => {
                 const p = self.progress;
-                if (p < 0.33) {
-                  dispatchPhase('0', p / 0.33);
-                } else if (p < 0.67) {
-                  dispatchPhase('1', (p - 0.33) / 0.34);
+                if (p < F1) {
+                  dispatchPhase('0', p / F1);
+                } else if (p < F2) {
+                  dispatchPhase('1', (p - F1) / (F2 - F1));
                 } else {
-                  dispatchPhase('2', (p - 0.67) / 0.33);
+                  dispatchPhase('2', (p - F2) / (1 - F2));
                 }
               }
             }
@@ -82,15 +82,16 @@ export default function Home() {
 
           // Transición Fase 01 -> Fase 02:
           // Tarjeta 01 se desvanece (0.20 - 0.27). Espacio limpio (0.27 - 0.36). Tarjeta 02 entra (0.36 - 0.43).
-          tl.to(cards[0], { opacity: 0, y: -24, pointerEvents: 'none', duration: 0.07, ease: 'power2.in' }, 0.20)
-            .to(cards[1], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.07, ease: 'power2.out' }, 0.36);
+          tl.to(cards[0], { opacity: 0, y: -24, pointerEvents: 'none', duration: 0.07 * K, ease: 'power2.in' }, 0.20 * K)
+            .to(cards[1], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.07 * K, ease: 'power2.out' }, 0.36 * K);
 
           // Transición Fase 02 -> Fase 03:
           // Tarjeta 02 se desvanece (0.54 - 0.61). Espacio limpio (0.61 - 0.70). Tarjeta 03 entra (0.70 - 0.77).
-          tl.to(cards[1], { opacity: 0, y: -24, pointerEvents: 'none', duration: 0.07, ease: 'power2.in' }, 0.54)
-            .to(cards[2], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.07, ease: 'power2.out' }, 0.70);
+          tl.to(cards[1], { opacity: 0, y: -24, pointerEvents: 'none', duration: 0.07 * K, ease: 'power2.in' }, 0.54 * K)
+            .to(cards[2], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.07 * K, ease: 'power2.out' }, 0.70 * K)
+            .to('.device-figure', { opacity: 1, duration: 0.07 * K, ease: 'power2.out' }, 0.70 * K);
 
-          tl.to({}, { duration: 0.23 }); // buffer de lectura final para la fase 03
+          tl.to({}, { duration: 1 - 0.77 * K }); // el resto: separación del dispositivo y lectura final
         }
 
         // Desactivar / pausar ThreeScene cuando se cruza a las secciones sólidas
@@ -191,8 +192,8 @@ export default function Home() {
                 </ul>
               </article>
 
-              {/* FASE 3 — ESP32 a la izquierda / Tarjeta a la derecha */}
-              <article className="j-card j-stage-card right">
+              {/* FASE 3 — DISPOSITIVO RFID a la izquierda / Tarjeta a la derecha */}
+              <article className="j-card j-stage-card right device">
                 <div className="j-num">FASE 03 — MISIÓN: DECISIÓN BASADA EN DATOS</div>
                 <h2>
                   <span className="tt-w">Hacia la Decisión</span> <span className="tt-b">Basada en Datos</span>
@@ -207,6 +208,8 @@ export default function Home() {
                   <li>Python (básico)</li>
                 </ul>
               </article>
+
+              <DeviceFigure />
             </div>
 
             {/* Espacio reservado para la visualización de la placa en desktop */}

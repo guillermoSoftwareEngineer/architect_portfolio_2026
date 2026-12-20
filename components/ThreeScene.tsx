@@ -2,15 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { buildDevice, type Device } from "./deviceModel";
+import { NOTA_DISPOSITIVO, PIEZAS } from "@/lib/dispositivo";
+import { clamp01 } from "@/lib/explode";
+import { lastPhase, type PhaseType } from "@/lib/escena";
 
 // Los colores de las placas se eligieron sin conversión automática a espacio lineal
 // (así funcionaba three.js 0.128). Desactivarla conserva su aspecto.
 THREE.ColorManagement.enabled = false;
 
-export type PhaseType = 'hero' | '0' | '1' | '2' | 'none';
-
 export default function ThreeScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const labelsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || !canvasRef.current) return;
@@ -24,6 +27,9 @@ export default function ThreeScene() {
       // La etiqueta describe una placa que no se va a ver.
       const hud = document.getElementById("boardHud");
       if (hud) hud.style.display = "none";
+      if (labelsRef.current) labelsRef.current.style.display = "none";
+      // Muestra la imagen del dispositivo en lugar del modelo (ver globals.css).
+      document.documentElement.classList.add("no-3d");
     };
 
     // Comprobación previa: evita que three.js escriba un error en consola
@@ -84,7 +90,6 @@ export default function ThreeScene() {
     const M = {
       pcbPi:   new THREE.MeshStandardMaterial({ color: 0x0F8A34, roughness: 0.5,  metalness: 0.15, transparent: true }),
       pcbArdu: new THREE.MeshStandardMaterial({ color: 0x0B7279, roughness: 0.55, metalness: 0.15, transparent: true }),
-      pcbEsp:  new THREE.MeshStandardMaterial({ color: 0x12355B, roughness: 0.5,  metalness: 0.2,  transparent: true }),
       metal:   new THREE.MeshStandardMaterial({ color: 0xC9CED6, roughness: 0.32, metalness: 0.92, transparent: true }),
       metalDk: new THREE.MeshStandardMaterial({ color: 0x8A919C, roughness: 0.42, metalness: 0.85, transparent: true }),
       black:   new THREE.MeshStandardMaterial({ color: 0x171A1F, roughness: 0.6,  metalness: 0.25, transparent: true }),
@@ -278,23 +283,6 @@ export default function ThreeScene() {
       return g;
     }
 
-    function buildEsp() {
-      const g = new THREE.Group();
-      g.add(roundedPCB(5.4, 2.8, 0.28, M.pcbEsp));
-      box(1.9, 0.32, 2.1, M.metal, -0.8, T + 0.16, 0, g);
-      for (let i = 0; i < 5; i++) box(0.06, 0.05, 0.5, M.gold, 1.9, T + 0.03, -0.9 + i * 0.22, g);
-      box(0.55, 0.3, 0.75, M.metalDk, -2.75, T + 0.13, 0, g);
-      box(0.35, 0.22, 0.35, M.black, -2.1, T + 0.11, 1.0, g);
-      box(0.35, 0.22, 0.35, M.black, -2.1, T + 0.11, -1.0, g);
-      [1.15, -1.15].forEach(sz => {
-        box(4.9, 0.45, 0.28, M.black, 0, T + 0.22, sz, g);
-        for (let i = 0; i < 15; i++) cyl(0.03, 0.5, M.gold, -2.2 + i * 0.315, T + 0.55, sz, g);
-      });
-      box(0.12, 0.08, 0.12, M.ledG, 1.5, T + 0.04, 0.6, g);
-      box(0.4, 0.15, 0.4, M.black, 1.4, T + 0.07, -0.4, g);
-      return g;
-    }
-
     /* ---------- Sombra de contacto ---------- */
     const shadowTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 512;
@@ -313,11 +301,14 @@ export default function ThreeScene() {
     shadow.position.y = -3.4;
     scene.add(shadow);
 
-    /* ---------- Catálogo de Hardware (0: Pi, 1: Arduino, 2: ESP32, 3: OLED) ---------- */
+    // Con movimiento reducido o en móvil se muestra su imagen: no hace falta construirlo.
+    const device: Device | null = reduceMotion || isMobile ? null : buildDevice(renderer);
+
+    /* ---------- Catálogo de Hardware (0: Pi, 1: Arduino, 2: dispositivo RFID, 3: OLED) ---------- */
     const boards = [
       { id: 'pi',    g: buildPi(),      scale: 1.05, label: 'RASPBERRY PI 5<br>SoC | GPIO 40p | Edge Node' },
       { id: 'ardu',  g: buildArduino(), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 | E/S | Automatización' },
-      { id: 'esp',   g: buildEsp(),     scale: 1.32, label: 'ESP32 DEVKIT<br>WiFi | Bluetooth' },
+      { id: 'rfid',  g: device?.root ?? new THREE.Group(), scale: 1, label: `DISPOSITIVO RFID CON ESP32<br>${NOTA_DISPOSITIVO}` },
       { id: 'gauge', g: buildGauge(),   scale: 1.62, label: 'MÓDULO OLED DE DATOS<br>I²C | Bar Graph | Métricas en vivo' },
     ];
 
@@ -328,7 +319,7 @@ export default function ThreeScene() {
       b.g.traverse(o => {
         if ((o as THREE.Mesh).isMesh) {
           const mat = (o as THREE.Mesh).material as THREE.Material;
-          mat.userData.base = 1;
+          mat.userData.base ??= 1;
         }
       });
     });
@@ -337,7 +328,7 @@ export default function ThreeScene() {
     // Hero -> 0 (Raspberry Pi 5) [Derecha]
     // Fase 01 (Origen) -> 1 (Arduino Uno) [Izquierda]
     // Fase 02 (Transformación / Métricas) -> 3 (Módulo OLED) [Derecha]
-    // Fase 03 (Misión / IoT & Edge) -> 2 (ESP32) [Izquierda]
+    // Fase 03 (Misión / IoT & Edge) -> 2 (dispositivo RFID) [Izquierda]
     const phaseBoardMap: Record<string, number> = {
       hero: 0,
       '0': 1,
@@ -376,6 +367,7 @@ export default function ThreeScene() {
       }
 
       updateHud(p);
+      wake();
     }
 
     // Escucha de evento optimizado de fase emitido desde el ScrollTrigger único
@@ -428,7 +420,7 @@ export default function ThreeScene() {
     // Mapeo de placa a su posición horizontal en pantalla (fracción 0 a 1)
     // 0: Pi (Hero) -> 0.72 (Derecha)
     // 1: Arduino (Fase 01) -> 0.28 (Izquierda)
-    // 2: ESP32 (Fase 03) -> 0.28 (Izquierda)
+    // 2: Dispositivo RFID (Fase 03) -> 0.28 (Izquierda)
     // 3: OLED (Fase 02) -> 0.72 (Derecha)
     const boardPositionsFrac = [0.72, 0.28, 0.28, 0.72];
 
@@ -540,6 +532,155 @@ export default function ThreeScene() {
         : '';
     }
 
+    /* ---------- Fase 03: dispositivo y etiquetas en la mitad libre ---------- */
+    type Fit = { x: number; y: number; s: number };
+    const deviceMeshes: THREE.Mesh[] = [];
+    device?.root.traverse(o => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && !m.userData.flat) {
+        m.geometry.computeBoundingBox();
+        deviceMeshes.push(m);
+      }
+    });
+    // Ajuste en varios momentos de la separación (de armado a separado); entre ellos se interpola.
+    const FIT_STEPS = 7;
+    let deviceFits: Fit[] = [{ x: 0, y: 0, s: 0.5 }];
+    let labelsFit = false;
+    let deviceT = 0;
+    const labelEls = Array.from(labelsRef.current?.querySelectorAll<HTMLElement>('.device-label') ?? []);
+    const labelLines = Array.from(labelsRef.current?.querySelectorAll<SVGPathElement>('path') ?? []);
+    const labelPos = PIEZAS.map(() => ({ x: 0, y: 0 }));
+    const deviceParts = PIEZAS.map(p => device?.parts.find(q => q.id === p.id));
+
+    function toScreen(v: THREE.Vector3) {
+      v.project(camera);
+      return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight };
+    }
+
+    function deviceRect(f: Fit): Rect {
+      const g = boards[2].g;
+      g.position.set(f.x, f.y, 0);
+      g.scale.setScalar(f.s);
+      g.updateMatrixWorld(true);
+      let r = EMPTY;
+      for (const m of deviceMeshes) {
+        const bb = m.geometry.boundingBox!;
+        for (let k = 0; k < 8; k++) {
+          _v.set(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z)
+            .applyMatrix4(m.matrixWorld);
+          const q = toScreen(_v);
+          r = unionRect(r, { L: q.x, T: q.y, R: q.x, B: q.y });
+        }
+      }
+      return r;
+    }
+
+    // Mayor tamaño que cabe en la zona, centrado en ella.
+    function fitDeviceIn(region: Rect, maxScale: number): Fit {
+      const perPx = viewW / window.innerWidth;
+      const center = (f: Fit) => {
+        for (let it = 0; it < 3; it++) {
+          const r = deviceRect(f);
+          f.x += ((region.L + region.R) / 2 - (r.L + r.R) / 2) * perPx;
+          f.y -= ((region.T + region.B) / 2 - (r.T + r.B) / 2) * perPx;
+        }
+        return deviceRect(f);
+      };
+      let lo: Fit = { x: 0, y: 0, s: 0.05 };
+      center(lo);
+      let hi = maxScale;
+      for (let it = 0; it < 10; it++) {
+        const f = { ...lo, s: (lo.s + hi) / 2 };
+        const r = center(f);
+        if (r.R - r.L <= region.R - region.L && r.B - r.T <= region.B - region.T) lo = f;
+        else hi = f.s;
+      }
+      return lo;
+    }
+
+    function fitDevice() {
+      const stage = document.querySelector<HTMLElement>('.journey-stage');
+      const col = document.querySelector<HTMLElement>('.journey-content-col');
+      const card = document.querySelector<HTMLElement>('.j-stage-card.device');
+      if (!device || isMobile || !stage || !col || !card) return;
+      const W = window.innerWidth, H = window.innerHeight;
+      const navBottom = boxRect(document.querySelector('nav')).B;
+      const top = (Number.isFinite(navBottom) ? navBottom : 64) + 16;
+      // offsetTop y offsetLeft no incluyen el desplazamiento de la animación de la tarjeta.
+      const cardL = stage.getBoundingClientRect().left + col.offsetLeft + card.offsetLeft;
+      const cardT = col.offsetTop + card.offsetTop;
+      const side: Rect = { L: 24, T: top, R: cardL - 28, B: H - (H < 500 ? 130 : 100) };
+      const above: Rect = { L: 24, T: top, R: W - 24, B: cardT - 24 };
+      const region = side.R - side.L < 380 && above.B - above.T > 380 ? above : side;
+      const w = region.R - region.L, h = region.B - region.T;
+
+      labelsFit = w >= 380 && h >= 380;
+      const colW = Math.round(Math.min(220, Math.max(148, w * 0.32)));
+      labelsRef.current?.style.setProperty('--label-w', `${colW}px`);
+      const model: Rect = labelsFit ? { ...region, L: region.L + colW + 34 } : region;
+
+      device.set(1);
+      const open = fitDeviceIn(model, 1.5);
+      if (labelsFit) {
+        // Alto fijo de cada etiqueta, en el orden vertical de sus piezas ya separadas.
+        deviceRect(open);
+        const order = PIEZAS.map((_, i) => {
+          const part = deviceParts[i]!;
+          return { i, y: toScreen(part.g.localToWorld(_v.copy(part.anchor))).y, h: labelEls[i].offsetHeight };
+        }).sort((a, b) => a.y - b.y);
+        const gap = 10;
+        let y = region.T;
+        for (const o of order) {
+          labelPos[o.i] = { x: region.L, y: Math.max(y, o.y - o.h / 2) };
+          y = labelPos[o.i].y + o.h + gap;
+        }
+        // Centra la columna respecto a las piezas: las etiquetas solo se empujan hacia abajo.
+        const drift = order.reduce((sum, o) => sum + labelPos[o.i].y + o.h / 2 - o.y, 0) / order.length;
+        const up = Math.min(drift, labelPos[order[0].i].y - region.T);
+        for (const o of order) labelPos[o.i].y -= up;
+        // Si la columna se sale por abajo, sube lo necesario.
+        let limit = region.B;
+        for (const o of order.reverse()) {
+          labelPos[o.i].y = Math.min(labelPos[o.i].y, limit - o.h);
+          limit = labelPos[o.i].y - gap;
+        }
+        if (limit + gap < region.T - 1) labelsFit = false;
+        labelEls.forEach((el, i) => {
+          el.style.transform = `translate(${labelPos[i].x}px, ${labelPos[i].y}px)`;
+        });
+      }
+      // Armado usa toda la zona; al separarse deja libre la columna de etiquetas.
+      // Nunca crece durante el recorrido, para que el movimiento sea parejo.
+      deviceFits = [];
+      let cap = open.s * 1.35;
+      for (let i = 0; i < FIT_STEPS; i++) {
+        const at = i / (FIT_STEPS - 1);
+        device.set(at);
+        const f = fitDeviceIn({ ...region, L: region.L + (model.L - region.L) * clamp01(at / 0.16) }, cap);
+        deviceFits.push(f);
+        cap = f.s;
+      }
+      device.set(deviceT);
+    }
+
+    function updateLabels(weight: number) {
+      const box = labelsRef.current;
+      if (!box) return;
+      const show = labelsFit && weight > 0.001;
+      box.style.visibility = show ? 'visible' : 'hidden';
+      if (!show) return;
+      deviceParts.forEach((part, i) => {
+        if (!part) return;
+        const o = clamp01((part.k - 0.45) / 0.4) * weight;
+        labelEls[i].style.opacity = String(o);
+        labelLines[i].style.opacity = String(o);
+        const q = toScreen(part.g.localToWorld(_v.copy(part.anchor)));
+        const x = labelPos[i].x + labelEls[i].offsetWidth + 6;
+        const y = labelPos[i].y + labelEls[i].offsetHeight / 2;
+        labelLines[i].setAttribute('d', `M${x},${y} L${x + 14},${y} L${q.x},${q.y}`);
+      });
+    }
+
     function fitHeroBoard() {
       placeScene();
       const heroFrac = isMobile ? 0.5 : boardPositionsFrac[0];
@@ -593,6 +734,7 @@ export default function ThreeScene() {
         }
         heroFit = { x, y, s: sc };
       }
+      fitDevice();
 
       camera.position.copy(camPos);
       camera.lookAt(0, 0, 0);
@@ -603,14 +745,41 @@ export default function ThreeScene() {
     let disposed = false;
     document.fonts?.ready.then(() => { if (!disposed) fitHeroBoard(); });
 
-    const clock = new THREE.Clock();
     let animFrameId = 0;
+    let lastTime = 0;
+    let t = 0;
 
-    function animate() {
+    // El bucle se detiene cuando la escena no se ve. El navegador ya lo pausa
+    // por su cuenta si la pestaña está oculta.
+    let onScreen = true;
+    function wake() {
+      if (disposed || animFrameId || !onScreen) return;
+      lastTime = performance.now();
+      animFrameId = requestAnimationFrame(animate);
+    }
+    function sleep() {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = 0;
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen) wake(); else sleep();
+    });
+    visibility.observe(canvas);
+
+    const handleContextLost = () => {
+      sleep();
+      disposed = true;
+      hideScene();
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+
+    function animate(now: number) {
       animFrameId = requestAnimationFrame(animate);
 
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+      const dt = Math.min(Math.max(now - lastTime, 0) / 1000, 0.05);
+      lastTime = now;
+      t += dt;
 
       mouseX += (tMouseX - mouseX) * 0.04;
       mouseY += (tMouseY - mouseY) * 0.04;
@@ -656,7 +825,12 @@ export default function ThreeScene() {
 
       // Si la escena está oculta y no hay ninguna placa visible, pausamos el render
       if (totalVisibleWeight <= 0.001 && activePhase === 'none') {
+        // Un último cuadro vacío y se detiene hasta la próxima fase.
         shadow.material.opacity = 0;
+        boards.forEach(b => { b.g.visible = false; });
+        updateLabels(0);
+        renderer.render(scene, camera);
+        sleep();
         return;
       }
 
@@ -687,6 +861,19 @@ export default function ThreeScene() {
         b.g.rotation.y = idle + i * 1.4 + progressRot;
         b.g.rotation.x = 0.42 + Math.sin(localScrollProgress * Math.PI * 2) * 0.06;
 
+        if (i === 2 && device) {
+          // Armado hasta el 20 % de la fase, separado desde el 75 %. Sigue al scroll con suavidad.
+          const target = activePhase === '2' ? clamp01((localScrollProgress - 0.2) / 0.55) : deviceT;
+          deviceT += (target - deviceT) * (1 - Math.exp(-dt * 9));
+          if (Math.abs(target - deviceT) < 0.0005) deviceT = target;
+          device.set(deviceT);
+          const pos = deviceT * (deviceFits.length - 1);
+          const a = deviceFits[Math.floor(pos)], z = deviceFits[Math.ceil(pos)];
+          const mix = (p: number, q: number) => p + (q - p) * (pos % 1);
+          b.g.position.set(mix(a.x, z.x), mix(a.y, z.y) - (1 - w) * 0.12, (1 - w) * -0.8);
+          b.g.scale.setScalar(mix(a.s, z.s));
+        }
+
         if (i === 3 && !reduceMotion) {
           drawGaugeScreen(t);
         }
@@ -706,7 +893,7 @@ export default function ThreeScene() {
       const dominantFrac = isMobile ? 0.5 : boardPositionsFrac[dominantBoardIdx];
       shadow.material.opacity = maxWeight * 0.75;
       const heroPiShadow = dominantBoardIdx === 0;
-      shadow.position.x = heroPiShadow ? heroFit.x : xFrac(dominantFrac);
+      shadow.position.x = heroPiShadow ? heroFit.x : dominantBoardIdx === 2 ? boards[2].g.position.x : xFrac(dominantFrac);
       shadow.scale.setScalar(heroPiShadow ? heroFit.s / DESKTOP_SCALE : 1);
 
       camera.position.x += (mouseX * 0.4 - camera.position.x) * 0.03;
@@ -714,8 +901,10 @@ export default function ThreeScene() {
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
+      updateLabels(boardWeights[2]);
     }
-    animate();
+    // Recoge la fase que el scroll ya hubiera enviado antes de cargar la escena.
+    setPhase(lastPhase.phase, lastPhase.progress);
 
     let lastW = window.innerWidth, lastH = window.innerHeight;
     const handleResize = () => {
@@ -734,15 +923,19 @@ export default function ThreeScene() {
       updateViewSize();
       fitHeroBoard();
       updateHud(activePhase);
+      wake();
     };
     window.addEventListener('resize', handleResize);
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(animFrameId);
+      sleep();
+      visibility.disconnect();
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
       window.removeEventListener('3d-phase-update', handlePhaseEvent);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
+      device?.dispose();
       renderer.dispose();
       boards.forEach(b => {
         b.g.traverse(o => {
@@ -764,6 +957,22 @@ export default function ThreeScene() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} id="hero-canvas" />;
+  return (
+    <>
+      <canvas ref={canvasRef} id="hero-canvas" aria-hidden="true" />
+      {/* Los lectores de pantalla usan la lista de piezas de la Fase 03. */}
+      <div ref={labelsRef} className="device-labels" aria-hidden="true">
+        <svg>
+          {PIEZAS.map((p) => <path key={p.id} />)}
+        </svg>
+        {PIEZAS.map((p) => (
+          <div key={p.id} className="device-label">
+            <strong>{p.nombre}</strong>
+            <span>{p.funcion}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }
 
