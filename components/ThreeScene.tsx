@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { buildArduino } from "./arduinoModel";
 import { buildDevice, type Device } from "./deviceModel";
 import { createKit } from "./modelKit";
+import { buildRaspberry } from "./raspberryModel";
 import { NOTA_DISPOSITIVO, PIEZAS } from "@/lib/dispositivo";
 import { clamp01 } from "@/lib/explode";
 import { estadoDispositivo, lastPhase, type PhaseType } from "@/lib/escena";
@@ -90,16 +91,9 @@ export default function ThreeScene() {
 
     /* ---------- Materiales base (colores reales de hardware) ---------- */
     const M = {
-      pcbPi:   new THREE.MeshStandardMaterial({ color: 0x0F8A34, roughness: 0.5,  metalness: 0.15, transparent: true }),
-      metal:   new THREE.MeshStandardMaterial({ color: 0xC9CED6, roughness: 0.32, metalness: 0.92, transparent: true }),
-      metalDk: new THREE.MeshStandardMaterial({ color: 0x8A919C, roughness: 0.42, metalness: 0.85, transparent: true }),
       black:   new THREE.MeshStandardMaterial({ color: 0x171A1F, roughness: 0.6,  metalness: 0.25, transparent: true }),
-      chip:    new THREE.MeshStandardMaterial({ color: 0x23262B, roughness: 0.45, metalness: 0.4,  transparent: true }),
       gold:    new THREE.MeshStandardMaterial({ color: 0xD2A24C, roughness: 0.28, metalness: 1,   transparent: true }),
-      blue:    new THREE.MeshStandardMaterial({ color: 0x1D4ED8, roughness: 0.5,  metalness: 0.3,  transparent: true }),
       tan:     new THREE.MeshStandardMaterial({ color: 0xC89B6A, roughness: 0.6,  metalness: 0.1,  transparent: true }),
-      ledG:    new THREE.MeshStandardMaterial({ color: 0x10B981, roughness: 0.3,  metalness: 0.2,  emissive: new THREE.Color(0x10B981), emissiveIntensity: 0.7, transparent: true }),
-      ledO:    new THREE.MeshStandardMaterial({ color: 0xF97316, roughness: 0.3,  metalness: 0.2,  emissive: new THREE.Color(0xF97316), emissiveIntensity: 0.6, transparent: true }),
       // módulo OLED de datos
       pcbGauge:    new THREE.MeshStandardMaterial({ color: 0x0c56d6, roughness: 0.55, metalness: 0.08,  transparent: true }),
       silkFrame:   new THREE.MeshStandardMaterial({ color: 0xeef1f6, roughness: 0.55, metalness: 0.05, transparent: true }),
@@ -134,45 +128,6 @@ export default function ThreeScene() {
     }
 
     const T = 0.16;
-
-    function buildPi() {
-      const g = new THREE.Group();
-      g.add(roundedPCB(8.56, 5.65, 0.4, M.pcbPi));
-      [[-3.85, 2.3], [3.85, 2.3], [-3.85, -2.3], [3.85, -2.3]].forEach(([sx, sy]) => {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.08, 16, 28), M.gold);
-        ring.rotation.x = Math.PI / 2; ring.position.set(sx, T + 0.01, -sy); g.add(ring);
-      });
-      box(5.2, 0.55, 0.55, M.black, 0.6, T + 0.28, -2.45, g);
-      for (let i = 0; i < 20; i++) {
-        cyl(0.035, 0.4, M.gold, -1.9 + i * 0.264, T + 0.72, -2.32, g);
-        cyl(0.035, 0.4, M.gold, -1.9 + i * 0.264, T + 0.72, -2.58, g);
-      }
-      box(1.6, 1.3, 1.7, M.metal, 2.7, T + 0.62, -2.75, g);
-      [-1.9, 0.2].forEach(sx => {
-        box(1.55, 1.5, 1.75, M.metal, sx, T + 0.72, -2.75, g);
-        box(1.25, 0.18, 0.12, M.blue, sx, T + 0.5, -3.62, g);
-        box(1.25, 0.18, 0.12, M.blue, sx, T + 1.05, -3.62, g);
-      });
-      box(0.75, 0.32, 0.9, M.metalDk, -4.3, T + 0.14, 1.75, g);
-      box(0.65, 0.28, 0.75, M.metalDk, -4.3, T + 0.12, 0.55, g);
-      box(0.65, 0.28, 0.75, M.metalDk, -4.3, T + 0.12, -0.45, g);
-      cyl(0.34, 0.7, M.black, -4.35, T + 0.32, -1.5, g, 0, Math.PI / 2);
-      box(1.55, 0.14, 1.55, M.metal, 0.5, T + 0.07, 0.1, g);
-      box(1.5, 0.1, 1.5, M.chip, 0.5, T + 0.02, 0.1, g);
-      box(1.25, 0.12, 1.05, M.chip, 2.2, T + 0.06, -0.9, g);
-      box(0.7, 0.12, 0.7, M.chip, -0.9, T + 0.06, -0.7, g);
-      box(1.35, 0.12, 1.15, M.metal, -2.5, T + 0.06, 1.5, g);
-      box(1.7, 0.28, 0.3, M.black, -1.2, T + 0.14, 2.1, g);
-      box(1.5, 0.22, 0.18, M.tan, -1.2, T + 0.3, 2.1, g);
-      box(0.3, 0.28, 1.4, M.black, 3.3, T + 0.14, 0.6, g);
-      box(0.5, 0.1, 0.4, M.chip, -0.6, T + 0.05, 1.2, g);
-      box(0.4, 0.1, 0.4, M.chip, 1.6, T + 0.05, 1.5, g);
-      box(0.5, 0.35, 0.4, M.black, 2.6, T + 0.17, 1.9, g);
-      box(1.2, 0.12, 1.1, M.metalDk, 0.4, -0.1, -2.5, g);
-      box(0.12, 0.08, 0.12, M.ledG, -3.4, T + 0.04, -1.9, g);
-      box(0.12, 0.08, 0.12, M.ledO, -3.1, T + 0.04, -1.9, g);
-      return g;
-    }
 
     /* ---------- Módulo OLED de Datos (Alta Definición) ---------- */
     const gaugeScreenCanvas = document.createElement('canvas');
@@ -282,14 +237,15 @@ export default function ThreeScene() {
     shadow.position.y = -3.4;
     scene.add(shadow);
 
+    const kit = createKit(renderer);
     // Con movimiento reducido o en móvil no hay placas en las fases: no hace falta construirlas.
-    const kit = reduceMotion || isMobile ? null : createKit(renderer);
-    const device: Device | null = kit && buildDevice(kit);
+    const onlyHero = reduceMotion || isMobile;
+    const device: Device | null = onlyHero ? null : buildDevice(kit);
 
     /* ---------- Catálogo de Hardware (0: Pi, 1: Arduino, 2: dispositivo RFID, 3: OLED) ---------- */
     const boards = [
-      { id: 'pi',    g: buildPi(),      scale: 1.05, label: 'RASPBERRY PI 5<br>SoC | GPIO 40p | Edge Node' },
-      { id: 'ardu',  g: kit ? buildArduino(kit) : new THREE.Group(), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 | E/S | Automatización' },
+      { id: 'pi',    g: buildRaspberry(kit), scale: 1.05, label: 'RASPBERRY PI 5<br>SoC | GPIO 40p | Edge Node' },
+      { id: 'ardu',  g: onlyHero ? new THREE.Group() : buildArduino(kit), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 | E/S | Automatización' },
       { id: 'rfid',  g: device?.root ?? new THREE.Group(), scale: 1, label: `DISPOSITIVO RFID CON ESP32<br>${NOTA_DISPOSITIVO}` },
       { id: 'gauge', g: buildGauge(),   scale: 1.62, label: 'MÓDULO OLED DE DATOS<br>I²C | Gráfico de barras' },
     ];
@@ -408,10 +364,11 @@ export default function ThreeScene() {
     const boardPositionsFrac = [0.72, 0.28, 0.28, 0.72];
 
     /* ---------- Portada: la Raspberry Pi no tapa el texto ---------- */
-    // Escala de escritorio de todas las placas; la Pi solo puede reducirse desde aquí.
+    // Escala máxima de las placas; todas se reducen hasta caber en su zona.
     const DESKTOP_SCALE = 1.15;
     const MOBILE_SCALE = 0.75;
-    const HERO_GAP = 24; // px de separación con el texto y los bordes
+    const HERO_GAP = 32; // px de separación con el texto, el menú y los bordes
+    const SWAY = 12; // px de margen para el vaivén y el movimiento del ratón
     let heroFit = { x: xFrac(boardPositionsFrac[0]), y: 0, s: DESKTOP_SCALE };
 
     type Rect = { L: number; T: number; R: number; B: number };
@@ -440,69 +397,46 @@ export default function ThreeScene() {
       return { L: c.left, T: c.top, R: c.right, B: c.bottom };
     };
 
-    // Zonas libres de la portada: a la derecha de todo el contenido; a la derecha
-    // del párrafo y los botones, por debajo del subtítulo; encima o debajo del texto.
+    // Zonas libres de la portada con la página arriba del todo, aunque ahora esté desplazada.
+    // En orden de preferencia: entre el texto y el borde derecho; a la derecha del párrafo
+    // y los botones, por debajo del subtítulo; encima o debajo del texto.
     function heroFreeRegions(): Rect[] {
       const hero = document.querySelector('.hero-inner');
-      if (!hero) return [];
-      const top = [boxRect(hero.querySelector('.badge')), textRect(hero.querySelector('h1'))].reduce(unionRect);
-      const lower = [textRect(hero.querySelector('.hero-lead')), ...Array.from(hero.querySelectorAll('.btn')).map(boxRect)].reduce(unionRect);
-      const navBottom = boxRect(document.querySelector('nav')).B;
-      const minTop = (Number.isFinite(navBottom) ? navBottom : 64) + HERO_GAP;
-      const maxBottom = window.innerHeight - 70; // por encima de "Scroll" y de la etiqueta de la placa
+      const nav = document.querySelector('nav');
+      const wrapper = canvas.parentElement;
+      if (!hero || !wrapper) return [];
+      // Si la escena es fija, no se desplaza con la página y su origen es 0.
+      const origin = getComputedStyle(wrapper).position === 'fixed' ? 0 : canvas.getBoundingClientRect().top + window.scrollY;
+      // Descuenta el scroll y el desplazamiento de la animación de entrada.
+      const atTop = (r: Rect, el: Element | null): Rect => {
+        const block = el?.closest('.hero-inner > *');
+        const shift = window.scrollY - origin - (block ? new DOMMatrix(getComputedStyle(block).transform).m42 : 0);
+        return { ...r, T: r.T + shift, B: r.B + shift };
+      };
+      const q = (s: string) => hero.querySelector(s);
+      const top = [atTop(boxRect(q('.badge')), q('.badge')), atTop(textRect(q('h1')), q('h1'))].reduce(unionRect);
+      const lower = [atTop(textRect(q('.hero-lead')), q('.hero-lead')),
+        ...Array.from(hero.querySelectorAll('.btn')).map(b => atTop(boxRect(b), b))].reduce(unionRect);
+      // Al bajar, el menú se encoge: se mide con el relleno que tiene arriba (1rem).
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const navBottom = nav instanceof HTMLElement ? nav.offsetHeight - 2 * parseFloat(getComputedStyle(nav).paddingTop) + 2 * rem : 64;
+      const minTop = navBottom + HERO_GAP;
+      const maxBottom = window.innerHeight - 92; // por encima de "Scroll" y de la etiqueta de la placa
       const maxRight = window.innerWidth - HERO_GAP;
-      if (isMobile) {
-        // En móvil la escena se desplaza con la página: se mide respecto al canvas.
-        const offset = canvas.getBoundingClientRect().top;
-        return [{ L: HERO_GAP, T: lower.B - offset + HERO_GAP, R: maxRight, B: maxBottom }]
-          .filter(r => r.B > r.T);
-      }
-      return [
-        { L: Math.max(top.R, lower.R) + HERO_GAP, T: minTop, R: maxRight, B: maxBottom },
-        { L: lower.R + HERO_GAP, T: top.B + HERO_GAP, R: maxRight, B: maxBottom },
-        { L: HERO_GAP, T: minTop, R: maxRight, B: top.T - HERO_GAP },
-        { L: HERO_GAP, T: lower.B + HERO_GAP, R: maxRight, B: maxBottom },
-      ].filter(r => r.R > r.L && r.B > r.T);
+      const regions = isMobile
+        ? [{ L: HERO_GAP, T: lower.B + HERO_GAP, R: maxRight, B: window.innerHeight - 60 }]
+        : [
+          { L: Math.max(top.R, lower.R) + HERO_GAP, T: minTop, R: maxRight, B: maxBottom },
+          { L: lower.R + HERO_GAP, T: top.B + HERO_GAP, R: maxRight, B: maxBottom },
+          { L: HERO_GAP, T: minTop, R: maxRight, B: top.T - HERO_GAP },
+          { L: HERO_GAP, T: lower.B + HERO_GAP, R: maxRight, B: maxBottom },
+        ];
+      return regions
+        .map(r => ({ L: r.L + SWAY, T: r.T + SWAY, R: r.R - SWAY, B: r.B - SWAY }))
+        .filter(r => r.R > r.L && r.B > r.T);
     }
 
-    // Caja en pantalla (px) que ocupa la Pi en cualquier ángulo de su giro.
-    // Se proyectan las esquinas de la caja de cada pieza, no la de la placa entera:
-    // la caja global sobrestima mucho el tamaño por la perspectiva.
     const _v = new THREE.Vector3();
-    const piMeshes: THREE.Mesh[] = [];
-    boards[0].g.traverse(o => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh) {
-        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-        piMeshes.push(m);
-      }
-    });
-    function piScreenRect(x: number, y: number, s: number): Rect {
-      const g = boards[0].g;
-      const saved = { p: g.position.clone(), r: g.rotation.clone(), s: g.scale.x };
-      g.position.set(x, y, 0);
-      g.scale.setScalar(boards[0].scale * s);
-      g.rotation.x = 0.42;
-      let r = EMPTY;
-      for (let a = 0; a < Math.PI * 2; a += Math.PI / 18) {
-        g.rotation.y = a;
-        g.updateMatrixWorld(true);
-        for (const m of piMeshes) {
-          const bb = m.geometry.boundingBox!;
-          for (let k = 0; k < 8; k++) {
-            _v.set(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z)
-              .applyMatrix4(m.matrixWorld)
-              .project(camera);
-            const px = (_v.x + 1) / 2 * window.innerWidth;
-            const py = (1 - _v.y) / 2 * window.innerHeight;
-            r = unionRect(r, { L: px, T: py, R: px, B: py });
-          }
-        }
-      }
-      g.position.copy(saved.p); g.rotation.copy(saved.r); g.scale.setScalar(saved.s);
-      g.updateMatrixWorld(true);
-      return r;
-    }
 
     // En móvil la placa ocupa el espacio reservado bajo los botones (ver .hero en
     // globals.css): el borde inferior de la escena se alinea con el de la portada.
@@ -604,7 +538,7 @@ export default function ThreeScene() {
       return { region };
     }
 
-    /* ---------- Fases 01 y 02: la placa cabe completa en cualquier ángulo de su giro ---------- */
+    /* ---------- Portada y fases 01 y 02: la placa cabe completa en cualquier ángulo de su giro ---------- */
     const spinFits: Record<number, Fit> = {};
     // Al girar sobre su eje, cada punto describe un círculo: basta el radio mayor a cada altura.
     function spinProfile(g: THREE.Group) {
@@ -623,7 +557,7 @@ export default function ThreeScene() {
       });
       return [...byHeight];
     }
-    const spinProfiles: Record<number, [number, number][]> = { 1: spinProfile(boards[1].g), 3: spinProfile(boards[3].g) };
+    const spinProfiles: Record<number, [number, number][]> = { 0: spinProfile(boards[0].g), 1: spinProfile(boards[1].g), 3: spinProfile(boards[3].g) };
 
     function spinRect(i: number, f: Fit): Rect {
       const scale = boards[i].scale * f.s;
@@ -647,8 +581,7 @@ export default function ThreeScene() {
         const zone = phaseRegion(phase);
         if (!zone || !spinProfiles[i].length) continue;
         const { L, T, R, B } = zone.region;
-        const m = 12; // margen para el vaivén y el movimiento del ratón
-        spinFits[i] = fitIn(f => spinRect(i, f), { L: L + m, T: T + m, R: R - m, B: B - m }, DESKTOP_SCALE);
+        spinFits[i] = fitIn(f => spinRect(i, f), { L: L + SWAY, T: T + SWAY, R: R - SWAY, B: B - SWAY }, DESKTOP_SCALE);
       }
     }
 
@@ -736,7 +669,7 @@ export default function ThreeScene() {
       const col = document.querySelector<HTMLElement>('.journey-content-col');
       const card = document.querySelector<HTMLElement>('.j-stage-card');
       if (!track || !col || !card) return;
-      const pi = piScreenRect(heroFit.x, heroFit.y, heroFit.s);
+      const pi = spinRect(0, heroFit);
       const touch = track.offsetTop + col.offsetTop + card.offsetTop - pi.B;
       const to = Math.max(80, Math.min(touch - 40, window.innerHeight * 0.5));
       heroExit = { from: to * 0.3, to };
@@ -753,48 +686,10 @@ export default function ThreeScene() {
       camera.lookAt(0, 0, 0);
       camera.updateMatrixWorld(true);
 
-      const MIN_SCALE = 0.1;
-      const regions = heroFreeRegions();
-      let best: { s: number; region: Rect } | null = null;
-      for (const region of regions) {
-        for (let sc = maxScale; sc >= MIN_SCALE; sc -= 0.02) {
-          const r = piScreenRect(0, 0, sc);
-          if (r.R - r.L <= region.R - region.L && r.B - r.T <= region.B - region.T) {
-            if (!best || sc > best.s) best = { s: sc, region };
-            break;
-          }
-        }
-      }
-      // Si no cabe en ninguna zona, la escala mínima en la zona más grande.
-      if (!best && regions.length) {
-        const area = (r: Rect) => (r.R - r.L) * (r.B - r.T);
-        best = { s: MIN_SCALE, region: regions.reduce((a, b) => (area(b) > area(a) ? b : a)) };
-      }
-      if (best) {
-        const { region } = best;
-        let sc = best.s;
-        // Centro horizontal: 72 % en escritorio y 50 % en móvil; si no cabe, lo más cerca posible.
-        let x = xFrac(heroFrac);
-        let y = 0;
-        const pxPerUnitX = window.innerWidth / viewW;
-        const pxPerUnitY = window.innerHeight / (viewW / camera.aspect);
-        // Al moverla, la perspectiva cambia su tamaño: si ya no cabe, se reduce y se recoloca.
-        for (;;) {
-          for (let it = 0; it < 4; it++) {
-            const r = piScreenRect(x, y, sc);
-            const w = r.R - r.L, h = r.B - r.T;
-            const cx = Math.min(Math.max((r.L + r.R) / 2, region.L + w / 2), region.R - w / 2);
-            const cy = Math.min(Math.max((r.T + r.B) / 2, region.T + h / 2), region.B - h / 2);
-            x += (cx - (r.L + r.R) / 2) / pxPerUnitX;
-            y -= (cy - (r.T + r.B) / 2) / pxPerUnitY;
-          }
-          const r = piScreenRect(x, y, sc);
-          const fits = r.L >= region.L - 1 && r.T >= region.T - 1 && r.R <= region.R + 1 && r.B <= region.B + 1;
-          if (fits || sc - 0.02 < MIN_SCALE) break;
-          sc -= 0.02;
-        }
-        heroFit = { x, y, s: sc };
-      }
+      // La placa va centrada en la zona preferida, salvo que en otra quede bastante más grande.
+      const fits = heroFreeRegions().map(region => fitIn(f => spinRect(0, f), region, maxScale));
+      const largest = Math.max(...fits.map(f => f.s));
+      heroFit = fits.find(f => f.s >= largest * 0.8) ?? heroFit;
       fitSpinningBoards();
       fitDevice();
       fitHeroExit();
@@ -923,7 +818,8 @@ export default function ThreeScene() {
 
         const idle = reduceMotion ? 0 : t * 0.12;
         const progressRot = localScrollProgress * Math.PI * 0.4;
-        b.g.rotation.y = idle + i * 1.4 + progressRot;
+        // La Pi empieza con los puertos USB y Ethernet hacia el frente.
+        b.g.rotation.y = idle + (isHeroPi ? -1.9 : i * 1.4) + progressRot;
         b.g.rotation.x = 0.42 + Math.sin(localScrollProgress * Math.PI * 2) * 0.06;
 
         if (i === 2 && device) {
@@ -1014,7 +910,7 @@ export default function ThreeScene() {
       window.removeEventListener('3d-phase-update', handlePhaseEvent);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
-      kit?.dispose();
+      kit.dispose();
       renderer.dispose();
       boards.forEach(b => {
         b.g.traverse(o => {
