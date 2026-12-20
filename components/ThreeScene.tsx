@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { buildDevice, type Device } from "./deviceModel";
 import { NOTA_DISPOSITIVO, PIEZAS } from "@/lib/dispositivo";
 import { clamp01 } from "@/lib/explode";
-import { lastPhase, type PhaseType } from "@/lib/escena";
+import { estadoDispositivo, lastPhase, type PhaseType } from "@/lib/escena";
 
 // Los colores de las placas se eligieron sin conversión automática a espacio lineal
 // (así funcionaba three.js 0.128). Desactivarla conserva su aspecto.
@@ -416,6 +416,7 @@ export default function ThreeScene() {
       hud.classList.toggle('left', targetSide < 0.5);
     }
     updateHud('hero');
+    const hudEl = document.getElementById('boardHud');
 
     // Mapeo de placa a su posición horizontal en pantalla (fracción 0 a 1)
     // 0: Pi (Hero) -> 0.72 (Derecha)
@@ -547,6 +548,7 @@ export default function ThreeScene() {
     let deviceFits: Fit[] = [{ x: 0, y: 0, s: 0.5 }];
     let labelsFit = false;
     let deviceT = 0;
+    let deviceFade = 1;
     const labelEls = Array.from(labelsRef.current?.querySelectorAll<HTMLElement>('.device-label') ?? []);
     const labelLines = Array.from(labelsRef.current?.querySelectorAll<SVGPathElement>('path') ?? []);
     const labelPos = PIEZAS.map(() => ({ x: 0, y: 0 }));
@@ -576,15 +578,15 @@ export default function ThreeScene() {
     }
 
     // Mayor tamaño que cabe en la zona, centrado en ella.
-    function fitDeviceIn(region: Rect, maxScale: number): Fit {
+    function fitIn(rectOf: (f: Fit) => Rect, region: Rect, maxScale: number): Fit {
       const perPx = viewW / window.innerWidth;
       const center = (f: Fit) => {
         for (let it = 0; it < 3; it++) {
-          const r = deviceRect(f);
+          const r = rectOf(f);
           f.x += ((region.L + region.R) / 2 - (r.L + r.R) / 2) * perPx;
           f.y -= ((region.T + region.B) / 2 - (r.T + r.B) / 2) * perPx;
         }
-        return deviceRect(f);
+        return rectOf(f);
       };
       let lo: Fit = { x: 0, y: 0, s: 0.05 };
       center(lo);
@@ -598,29 +600,92 @@ export default function ThreeScene() {
       return lo;
     }
 
-    function fitDevice() {
+    // Zona libre junto a la tarjeta de una fase (0, 1 o 2), o encima de ella en tabletas.
+    function phaseRegion(phase: number) {
       const stage = document.querySelector<HTMLElement>('.journey-stage');
       const col = document.querySelector<HTMLElement>('.journey-content-col');
-      const card = document.querySelector<HTMLElement>('.j-stage-card.device');
-      if (!device || isMobile || !stage || !col || !card) return;
+      const card = document.querySelectorAll<HTMLElement>('.j-stage-card')[phase];
+      if (isMobile || !stage || !col || !card) return null;
       const W = window.innerWidth, H = window.innerHeight;
       const navBottom = boxRect(document.querySelector('nav')).B;
       const top = (Number.isFinite(navBottom) ? navBottom : 64) + 16;
       // offsetTop y offsetLeft no incluyen el desplazamiento de la animación de la tarjeta.
       const cardL = stage.getBoundingClientRect().left + col.offsetLeft + card.offsetLeft;
       const cardT = col.offsetTop + card.offsetTop;
-      const side: Rect = { L: 24, T: top, R: cardL - 28, B: H - (H < 500 ? 130 : 100) };
-      const above: Rect = { L: 24, T: top, R: W - 24, B: cardT - 24 };
-      const region = side.R - side.L < 380 && above.B - above.T > 380 ? above : side;
+      const bottom = H - (H < 500 ? 150 : 100); // por encima del letrero
+      const stacked = window.matchMedia('(min-width: 769px) and (max-width: 1023px) and (min-height: 860px)').matches;
+      const region: Rect = stacked
+        ? { L: 24, T: top, R: W - 24, B: cardT - 48 }
+        : card.classList.contains('left')
+          ? { L: cardL + card.offsetWidth + 28, T: top, R: W - 24, B: bottom }
+          : { L: 24, T: top, R: cardL - 28, B: bottom };
+      return { region };
+    }
+
+    /* ---------- Fases 01 y 02: la placa cabe completa en cualquier ángulo de su giro ---------- */
+    const spinFits: Record<number, Fit> = {};
+    // Al girar sobre su eje, cada punto describe un círculo: basta el radio mayor a cada altura.
+    function spinProfile(g: THREE.Group) {
+      const byHeight = new Map<number, number>();
+      g.traverse(o => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        m.updateMatrix();
+        m.geometry.computeBoundingBox();
+        const bb = m.geometry.boundingBox!;
+        for (let k = 0; k < 8; k++) {
+          _v.set(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrix);
+          const y = Math.round(_v.y * 20) / 20;
+          byHeight.set(y, Math.max(byHeight.get(y) ?? 0, Math.hypot(_v.x, _v.z)));
+        }
+      });
+      return [...byHeight];
+    }
+    const spinProfiles: Record<number, [number, number][]> = { 1: spinProfile(boards[1].g), 3: spinProfile(boards[3].g) };
+
+    function spinRect(i: number, f: Fit): Rect {
+      const scale = boards[i].scale * f.s;
+      let r = EMPTY;
+      for (const tilt of [0.36, 0.48]) {
+        const c = Math.cos(tilt), n = Math.sin(tilt);
+        for (const [y, radius] of spinProfiles[i]) {
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 16) {
+            const z = radius * Math.sin(a);
+            _v.set(f.x + scale * radius * Math.cos(a), f.y + scale * (y * c - z * n), scale * (y * n + z * c));
+            const q = toScreen(_v);
+            r = unionRect(r, { L: q.x, T: q.y, R: q.x, B: q.y });
+          }
+        }
+      }
+      return r;
+    }
+
+    function fitSpinningBoards() {
+      for (const [phase, i] of [[0, 1], [1, 3]]) {
+        const zone = phaseRegion(phase);
+        if (!zone) continue;
+        const { L, T, R, B } = zone.region;
+        const m = 12; // margen para el vaivén y el movimiento del ratón
+        spinFits[i] = fitIn(f => spinRect(i, f), { L: L + m, T: T + m, R: R - m, B: B - m }, DESKTOP_SCALE);
+      }
+    }
+
+    function fitDevice() {
+      const zone = phaseRegion(2);
+      if (!device || !zone) return;
+      const { region } = zone;
       const w = region.R - region.L, h = region.B - region.T;
 
       labelsFit = w >= 380 && h >= 380;
-      const colW = Math.round(Math.min(220, Math.max(148, w * 0.32)));
+      // En zonas angostas solo van los nombres, para que el dispositivo se vea más grande.
+      const compact = w < 600;
+      labelsRef.current?.classList.toggle('compact', compact);
+      const colW = compact ? 118 : Math.round(Math.min(220, w * 0.32));
       labelsRef.current?.style.setProperty('--label-w', `${colW}px`);
-      const model: Rect = labelsFit ? { ...region, L: region.L + colW + 34 } : region;
+      const model: Rect = labelsFit ? { ...region, L: region.L + colW + (compact ? 24 : 34) } : region;
 
       device.set(1);
-      const open = fitDeviceIn(model, 1.5);
+      const open = fitIn(deviceRect, model, 1.5);
       if (labelsFit) {
         // Alto fijo de cada etiqueta, en el orden vertical de sus piezas ya separadas.
         deviceRect(open);
@@ -656,7 +721,7 @@ export default function ThreeScene() {
       for (let i = 0; i < FIT_STEPS; i++) {
         const at = i / (FIT_STEPS - 1);
         device.set(at);
-        const f = fitDeviceIn({ ...region, L: region.L + (model.L - region.L) * clamp01(at / 0.16) }, cap);
+        const f = fitIn(deviceRect, { ...region, L: region.L + (model.L - region.L) * clamp01(at / 0.16) }, cap);
         deviceFits.push(f);
         cap = f.s;
       }
@@ -667,6 +732,7 @@ export default function ThreeScene() {
       const box = labelsRef.current;
       if (!box) return;
       const show = labelsFit && weight > 0.001;
+      box.style.opacity = String(deviceFade);
       box.style.visibility = show ? 'visible' : 'hidden';
       if (!show) return;
       deviceParts.forEach((part, i) => {
@@ -679,6 +745,19 @@ export default function ThreeScene() {
         const y = labelPos[i].y + labelEls[i].offsetHeight / 2;
         labelLines[i].setAttribute('d', `M${x},${y} L${x + 14},${y} L${q.x},${q.y}`);
       });
+    }
+
+    // Tramo de scroll en el que se desvanece la Pi: termina antes de que la tarjeta 01 la alcance.
+    let heroExit = { from: 0, to: 1 };
+    function fitHeroExit() {
+      const track = document.getElementById('journey-track');
+      const col = document.querySelector<HTMLElement>('.journey-content-col');
+      const card = document.querySelector<HTMLElement>('.j-stage-card');
+      if (!track || !col || !card) return;
+      const pi = piScreenRect(heroFit.x, heroFit.y, heroFit.s);
+      const touch = track.offsetTop + col.offsetTop + card.offsetTop - pi.B;
+      const to = Math.max(80, Math.min(touch - 40, window.innerHeight * 0.5));
+      heroExit = { from: to * 0.3, to };
     }
 
     function fitHeroBoard() {
@@ -734,7 +813,9 @@ export default function ThreeScene() {
         }
         heroFit = { x, y, s: sc };
       }
+      fitSpinningBoards();
       fitDevice();
+      fitHeroExit();
 
       camera.position.copy(camPos);
       camera.lookAt(0, 0, 0);
@@ -828,6 +909,7 @@ export default function ThreeScene() {
         // Un último cuadro vacío y se detiene hasta la próxima fase.
         shadow.material.opacity = 0;
         boards.forEach(b => { b.g.visible = false; });
+        canvas.style.opacity = '1';
         updateLabels(0);
         renderer.render(scene, camera);
         sleep();
@@ -846,15 +928,16 @@ export default function ThreeScene() {
         // Cada placa permanece en su respectiva columna fija
         const targetFrac = isMobile ? 0.5 : boardPositionsFrac[i];
         const isHeroPi = i === 0;
-        const posX = isHeroPi ? heroFit.x : xFrac(targetFrac);
+        const spin = isMobile ? undefined : spinFits[i];
+        const posX = isHeroPi ? heroFit.x : spin ? spin.x : xFrac(targetFrac);
 
         b.g.visible = true;
         b.g.position.x = posX;
         b.g.position.z = (1 - w) * -0.8;
         // Con prefers-reduced-motion la placa no flota.
         const bob = reduceMotion ? 0 : Math.sin(t * 0.6 + i) * 0.08;
-        b.g.position.y = (isHeroPi ? heroFit.y : 0) + bob - (1 - w) * 0.12;
-        b.g.scale.setScalar(b.scale * (isHeroPi ? heroFit.s : baseScale));
+        b.g.position.y = (isHeroPi ? heroFit.y : spin ? spin.y : 0) + bob - (1 - w) * 0.12;
+        b.g.scale.setScalar(b.scale * (isHeroPi ? heroFit.s : spin ? spin.s : baseScale));
 
         const idle = reduceMotion ? 0 : t * 0.12;
         const progressRot = localScrollProgress * Math.PI * 0.4;
@@ -862,10 +945,15 @@ export default function ThreeScene() {
         b.g.rotation.x = 0.42 + Math.sin(localScrollProgress * Math.PI * 2) * 0.06;
 
         if (i === 2 && device) {
-          // Armado hasta el 20 % de la fase, separado desde el 75 %. Sigue al scroll con suavidad.
-          const target = activePhase === '2' ? clamp01((localScrollProgress - 0.2) / 0.55) : deviceT;
-          deviceT += (target - deviceT) * (1 - Math.exp(-dt * 9));
-          if (Math.abs(target - deviceT) < 0.0005) deviceT = target;
+          // Sigue al scroll con suavidad (ver el recorrido en lib/escena.ts).
+          if (activePhase === '2') {
+            const { separacion, opacidad } = estadoDispositivo(localScrollProgress);
+            const ease = 1 - Math.exp(-dt * 9);
+            deviceT += (separacion - deviceT) * ease;
+            if (Math.abs(separacion - deviceT) < 0.0005) deviceT = separacion;
+            deviceFade += (opacidad - deviceFade) * ease;
+            if (Math.abs(opacidad - deviceFade) < 0.002) deviceFade = opacidad;
+          }
           device.set(deviceT);
           const pos = deviceT * (deviceFits.length - 1);
           const a = deviceFits[Math.floor(pos)], z = deviceFits[Math.ceil(pos)];
@@ -890,11 +978,20 @@ export default function ThreeScene() {
       });
 
       // Actualizar sombra según la placa activa
-      const dominantFrac = isMobile ? 0.5 : boardPositionsFrac[dominantBoardIdx];
       shadow.material.opacity = maxWeight * 0.75;
-      const heroPiShadow = dominantBoardIdx === 0;
-      shadow.position.x = heroPiShadow ? heroFit.x : dominantBoardIdx === 2 ? boards[2].g.position.x : xFrac(dominantFrac);
-      shadow.scale.setScalar(heroPiShadow ? heroFit.s / DESKTOP_SCALE : 1);
+      shadow.position.x = boards[dominantBoardIdx].g.position.x;
+      shadow.scale.setScalar(dominantBoardIdx === 0 ? heroFit.s / DESKTOP_SCALE : (spinFits[dominantBoardIdx]?.s ?? DESKTOP_SCALE) / DESKTOP_SCALE);
+
+      // La Pi y el dispositivo se desvanecen con el scroll. Se aplica al canvas entero
+      // para que las piezas no se transparenten unas sobre otras.
+      let fade = 1;
+      if (boardWeights[0] > 0.001) {
+        if (!isMobile && !reduceMotion) fade = 1 - clamp01((window.scrollY - heroExit.from) / (heroExit.to - heroExit.from));
+      } else if (boardWeights[2] > 0.001) {
+        fade = deviceFade;
+      }
+      canvas.style.opacity = String(fade);
+      if (hudEl && !isMobile && (activePhase === 'hero' || activePhase === '2')) hudEl.style.opacity = String(fade);
 
       camera.position.x += (mouseX * 0.4 - camera.position.x) * 0.03;
       camera.position.y += (1.4 - mouseY * 0.25 - camera.position.y) * 0.03;

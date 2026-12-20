@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { dispatchPhase } from "../lib/escena";
+import { dispatchPhase, ESCALA_TARJETAS as K, FIN_FASE_01 as F1, FIN_FASE_02 as F2 } from "../lib/escena";
 import ThreeBackground from "../components/ThreeBackground";
 import DeviceFigure from "../components/DeviceFigure";
 import Navbar from "../components/Navbar";
@@ -55,11 +55,6 @@ export default function Home() {
           gsap.set(cards[1], { opacity: 0, y: 30, pointerEvents: 'none', display: 'block' });
           gsap.set(cards[2], { opacity: 0, y: 30, pointerEvents: 'none', display: 'block' });
           gsap.set('.device-figure', { opacity: 0 });
-
-          // El recorrido mide 400svh. Las fases 01 y 02 ocupan la misma distancia de scroll que
-          // cuando medía 300svh (K), y el resto queda para separar el dispositivo en la fase 03.
-          const K = 2 / 3;
-          const F1 = 0.33 * K, F2 = 0.67 * K;
 
           const tl = gsap.timeline({
             scrollTrigger: {
