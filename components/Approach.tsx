@@ -3,41 +3,38 @@ export default function Approach() {
     <section className="solid" id="approach">
       <div className="wrap">
         <span className="sec-tag">
-          <b>{"//"}</b> Enfoque &amp; Diferenciadores
+          <b>{"//"}</b> Enfoque
         </span>
         <h2 className="sec-title">
-          <span className="tt-w">Criterios de</span>{" "}
-          <span className="tt-b">Ingeniería Real</span>
+          <span className="tt-w">Cómo</span>{" "}
+          <span className="tt-b">trabajo</span>
         </h2>
-        <p className="sec-lead">
-          Pragmatismo, visión completa del sistema y mejora continua.
-        </p>
         <div className="approach-grid">
 
-          {/* Bloque 1: Visión de Stack Completo */}
+          {/* Bloque 1 */}
           <article className="a-card">
             <i className="fas fa-layer-group a-icon" />
-            <h3>Visión de Stack Completo</h3>
+            <h3>Sigo la señal completa</h3>
             <p>
-              Entiendo lo que sucede en el Edge. Documento flujos completos porque sé cómo se comporta la señal desde el sensor hasta la base de datos.
+              Antes de tocar una línea, reviso el camino entero: lector, red, backend y pantalla. Así no arreglo en la pantalla un error que nació en el dispositivo.
             </p>
           </article>
 
-          {/* Bloque 2: Pragmatismo y Eficiencia Sistémica */}
+          {/* Bloque 2 */}
           <article className="a-card">
             <i className="fas fa-scale-balanced a-icon" />
-            <h3>Pragmatismo y Eficiencia Sistémica</h3>
+            <h3>Uso lo más simple que resuelve</h3>
             <p>
-              Trato la infraestructura con criterios de ingeniería real: si un componente no aporta valor, consume recursos innecesarios o añade fricción, se refactoriza o se elimina. Prefiero un MVP serverless de costo cero que funcione hoy, sobre una sobreingeniería costosa que no se usa.
+              Elegí Apps Script y Google Sheets porque el volumen era bajo y no justificaba un servidor. Con más dispositivos, el paso siguiente es una base de datos.
             </p>
           </article>
 
-          {/* Bloque 3: Evolución hacia los Datos */}
+          {/* Bloque 3 */}
           <article className="a-card">
-            <i className="fas fa-chart-line a-icon" />
-            <h3>Evolución hacia los Datos</h3>
+            <i className="fas fa-book-open a-icon" />
+            <h3>Escribo lo que falló</h3>
             <p>
-              Un sistema que solo almacena datos es un sistema a medias. Diseño para que cada evento se pueda consultar, entender y usar para actuar.
+              Mis bitácoras cuentan el error, la causa y lo que falta, para que quien llegue después no repita el diagnóstico.
             </p>
           </article>
 

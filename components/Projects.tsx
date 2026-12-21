@@ -94,7 +94,7 @@ export default function Projects() {
     <section className="solid" id="projects">
       <div className="wrap">
         <span className="sec-tag">
-          <b>{"//"}</b> Portfolio
+          <b>{"//"}</b> Proyectos
         </span>
         <h2 className="sec-title">
           <span className="tt-w">Evidencia de</span> <span className="tt-b">Capacidad</span>
@@ -105,8 +105,8 @@ export default function Projects() {
           <article className="p-card">
             <div className="p-head">
               <div>
-                <span className="p-ver">v1.0 FUNCIONAL · SIMULACIÓN WOKWI</span>
-                <h3>Sistema de Telemetría RFID e Ingesta Serverless</h3>
+                <span className="p-ver">v1 · v2 · Simulado en Wokwi</span>
+                <h3>Control de acceso RFID con ESP32</h3>
               </div>
               <div className="tags">
                 <span>ESP32 (C++)</span>
@@ -167,22 +167,22 @@ export default function Projects() {
               
               <h4>01 El Desafío</h4>
               <p>
-                Diseñar un sistema de control de acceso y diagnóstico remoto que registre cada evento en la nube y detecte las caídas de conexión del dispositivo.
+                Un control de acceso que se desconecta sin avisar deja de registrar, y nadie lo nota. Quería registrar cada acceso y saber cuándo el dispositivo deja de responder, sin pagar servidores.
               </p>
               
               <h4>02 El Enfoque</h4>
               <p>
-                El ESP32 valida la tarjeta localmente y envía cada evento por HTTP POST. Una capa serverless en Google Apps Script verifica un token antes de escribir en Google Sheets.
+                El ESP32 valida la tarjeta contra una lista local, sin consultar la nube, y envía cada evento con un POST por HTTPS. Google Apps Script verifica un token antes de escribir en Google Sheets.
               </p>
               
               <h4>03 El Resultado Real</h4>
               <p>
-                Un sistema funcional que decide el acceso en el dispositivo, registra cada evento en la nube y reporta su estado cada 30 segundos.
+                En simulación, el sistema lee la tarjeta, decide el acceso, registra el evento y envía una señal de vida cada 30 segundos. La bitácora cuenta qué se rompió en el camino y cómo lo resolví.
               </p>
 
               <h4>04 Versión 2</h4>
               <p>
-                La <a href="https://github.com/guillermoSoftwareEngineer/gtech-device-v2" target="_blank" rel="noopener noreferrer">v2 publicada</a> agrega una cola de eventos en memoria, tarjetas guardadas en EEPROM y reconexión WiFi con espera exponencial, sin cambiar de HTTP.
+                <a href="https://github.com/guillermoSoftwareEngineer/gtech-device-v2" target="_blank" rel="noopener noreferrer">Corrige lo que la v1 dejaba expuesto.</a> Agrega una cola de eventos en memoria para conservar lecturas durante caídas breves de WiFi, tarjetas guardadas en la flash del ESP32 para que sobrevivan a un reinicio, reconexión con espera exponencial y máquina de estados.
               </p>
               
               <div className="p-links">
@@ -193,7 +193,7 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-play" />
-                  Ver demo
+                  Ver panel
                 </a>
                 <a
                   className="p-btn repo"
@@ -202,7 +202,7 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fab fa-github" />
-                  Repositorio GitHub
+                  GitHub
                 </a>
                 <a
                   className="p-btn sheets"
@@ -211,7 +211,7 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-table" />
-                  Ver registros
+                  Registros
                 </a>
                 <a
                   className="p-btn wokwi"
@@ -220,21 +220,20 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-microchip" />
-                  Simulación Wokwi
+                  Wokwi
                 </a>
                 <a
                   className="p-btn logs"
                   href={`${basePath}/build-logs/esp32-rfid`}
                 >
                   <i className="fas fa-sitemap" />
-                  Bitácora y arquitectura
+                  Bitácora
                 </a>
               </div>
             </div>
           </article>
 
-          {/* Oculta en el sitio publicado hasta que exista el video (ver next.config.ts) */}
-          {process.env.CALCULADORA_VISIBLE === "true" && <CalculadoraCard />}
+          <CalculadoraCard />
 
           {/* Proyectos futuros ocultos temporalmente hasta contar con evidencia visible
           <article className="p-card">

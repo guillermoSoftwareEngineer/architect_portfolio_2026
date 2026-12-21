@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MermaidChart from "@/components/MermaidChart";
 import { pageMetadata } from "@/lib/site";
 
-// Mientras esté oculta, la página 404 no debe mencionarla.
-const visible = process.env.CALCULADORA_VISIBLE === "true";
-
-export const metadata: Metadata = visible ? pageMetadata({
+export const metadata: Metadata = pageMetadata({
   path: "/build-logs/calculadora",
   title: "Build Log: Calculadora de sistemas eléctricos",
   description: "Bitácora técnica de la calculadora de sistemas eléctricos en Angular: origen, estructura, errores corregidos y versión 2.",
-}) : { robots: { index: false } };
+});
 
 const TerminalBlock = ({ title, code, highlight = false }: { title: string; code: string; highlight?: boolean }) => (
   <div style={{
@@ -79,9 +75,6 @@ const CapabilityCard = ({ title, value, description, accentColor }: { title: str
 );
 
 export default function CalculadoraBuildLog() {
-  // Oculta en el sitio publicado hasta que exista el video (ver next.config.ts).
-  if (!visible) notFound();
-
   return (
     <main id="top" style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--text)" }}>
       <div className="dot-grid" />

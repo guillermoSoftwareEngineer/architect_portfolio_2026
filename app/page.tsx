@@ -145,61 +145,57 @@ export default function Home() {
             <div className="journey-content-col">
               {/* FASE 1 — ARDUINO a la izquierda / Tarjeta a la derecha */}
               <article className="j-card j-stage-card right">
-                <div className="j-num">FASE 01 — ORIGEN: VALIDACIÓN Y SISTEMAS CRÍTICOS</div>
+                <div className="j-num">FASE 01 — ORIGEN</div>
                 <h2>
-                  <span className="tt-w">Validación y</span> <span className="tt-b">Sistemas Críticos</span>
+                  <span className="tt-w">Donde aprendí</span> <span className="tt-b">a diagnosticar</span>
                 </h2>
                 <p>
-                  Vengo de la electrónica de potencia y la instrumentación industrial: más de 10 años diagnosticando fallas en sistemas de energía críticos.
+                  Una UPS que falla deja sin respaldo lo que debía proteger: ahí no caben suposiciones. Durante más de 10 años diagnostiqué UPS y otros sistemas de energía críticos, en electrónica de potencia e instrumentación.
                 </p>
+                <p className="j-lema">Medir. Descartar. Volver a medir.</p>
                 <p>
-                  Allí aprendí una verdad fundamental: el software no flota en la nube; depende de la energía, la latencia de la red y la robustez del dispositivo.{" "}
-                  <strong>
-                    Aprendí a validar sistemas desde el circuito hasta la señal, entendiendo que un código &quot;perfecto&quot; falla si ignora el entorno operativo.
-                  </strong>
+                  De ese trabajo traje dos reglas al código: el primer sospechoso casi nunca es el culpable, y un arreglo no está terminado hasta que se comprueba.
                 </p>
                 <ul>
+                  <li>Diagnóstico de fallas</li>
                   <li>Electrónica de potencia</li>
                   <li>Instrumentación</li>
-                  <li>Diagnóstico de fallas</li>
-                  <li>Pruebas de Sistemas</li>
                 </ul>
               </article>
 
               {/* FASE 2 — MÓDULO OLED a la derecha / Tarjeta a la izquierda */}
               <article className="j-card j-stage-card left">
-                <div className="j-num">FASE 02 — TRANSFORMACIÓN: ARQUITECTURA ITERATIVA</div>
+                <div className="j-num">FASE 02 — EL GIRO</div>
                 <h2>
-                  <span className="tt-w">Arquitectura</span> <span className="tt-b">Iterativa y Pragmática</span>
+                  <span className="tt-w">Una herramienta</span> <span className="tt-b">que yo mismo necesitaba</span>
                 </h2>
                 <p>
-                  Soy Ingeniero de Software y trabajo para cerrar la brecha entre el dispositivo y la nube. La mejor arquitectura no se dibuja perfecta antes de empezar: evoluciona con el código y las pruebas.
-                </p>
-                <p>
-                  <strong>Mi enfoque no es buscar la herramienta de moda,</strong> sino construir soluciones pragmáticas, como un backend serverless sin costo de servidores, que resuelvan el problema hoy y tengan un plan documentado para crecer.
+                  En el trabajo repetía los mismos cálculos eléctricos y aprendía Angular, así que construí la herramienta: una calculadora en Angular y TypeScript que muestra la fórmula aplicada, convierte unidades y comparte el cálculo con un enlace. Me formé como Ingeniero de Software, y esa calculadora hoy es una demo pública que puedes probar.
                 </p>
                 <ul>
                   <li>Angular</li>
                   <li>TypeScript</li>
                   <li>JavaScript</li>
+                  <li>HTML</li>
+                  <li>CSS</li>
                   <li>Git</li>
                 </ul>
               </article>
 
               {/* FASE 3 — DISPOSITIVO RFID a la izquierda / Tarjeta a la derecha */}
               <article className="j-card j-stage-card right device">
-                <div className="j-num">FASE 03 — HOY: DEL DISPOSITIVO A LA NUBE</div>
+                <div className="j-num">FASE 03 — HOY</div>
                 <h2>
-                  <span className="tt-w">Del Dispositivo</span> <span className="tt-b">a la Nube</span>
+                  <span className="tt-w">¿Y si se cae</span> <span className="tt-b">la conexión?</span>
                 </h2>
                 <p>
-                  Conecto dispositivos con software útil: capturo un evento, lo guardo en la nube y lo convierto en información clara para decidir.
+                  Esa pregunta la traje de los sistemas de respaldo y guió mi proyecto de IoT: un control de acceso RFID con ESP32, simulado en Wokwi, que lleva cada lectura de tarjeta hasta un panel web y envía una señal de vida cada 30 segundos.
                 </p>
                 <ul>
-                  <li>ESP32</li>
+                  <li>ESP32 (C++)</li>
                   <li>IoT</li>
                   <li>Google Apps Script</li>
-                  <li>Simulación: Wokwi y Proteus</li>
+                  <li>Wokwi</li>
                 </ul>
               </article>
 

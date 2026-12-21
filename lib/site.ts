@@ -4,9 +4,9 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://guillermosoftwareengineer.github.io/architect_portfolio_2026";
 
 export const SITE_NAME = "Guillermo Vásquez Portafolio";
-export const SITE_TITLE = "Guillermo Vásquez | Ingeniero de Software";
+export const SITE_TITLE = "Guillermo Vásquez · Ingeniero de Software · Frontend e IoT";
 export const SITE_DESCRIPTION =
-  "Ingeniero de Software en Soacha, junto a Bogotá. Aplicaciones web con Angular y TypeScript, e IoT con ESP32.";
+  "Ingeniero de Software en Soacha, junto a Bogotá. Frontend con Angular y TypeScript, IoT con ESP32 y más de 10 años diagnosticando sistemas de energía críticos.";
 
 /**
  * Devuelve la URL absoluta de una ruta del sitio.
