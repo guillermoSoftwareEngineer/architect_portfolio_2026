@@ -10,7 +10,7 @@ export default function Approach() {
           <span className="tt-b">Ingeniería Real</span>
         </h2>
         <p className="sec-lead">
-          Pragmatismo, entendimiento profundo del stack e iteración orientada a valor.
+          Pragmatismo, visión completa del sistema y mejora continua.
         </p>
         <div className="approach-grid">
 
@@ -37,7 +37,7 @@ export default function Approach() {
             <i className="fas fa-chart-line a-icon" />
             <h3>Evolución hacia los Datos</h3>
             <p>
-              Un sistema que solo almacena datos es un sistema a medias. Mi objetivo es dotar a mis arquitecturas de capacidades analíticas, transformando telemetría cruda en insights accionables para el negocio.
+              Un sistema que solo almacena datos es un sistema a medias. Diseño para que cada evento se pueda consultar, entender y usar para actuar.
             </p>
           </article>
 

@@ -150,7 +150,7 @@ export default function Home() {
                   <span className="tt-w">Validación y</span> <span className="tt-b">Sistemas Críticos</span>
                 </h2>
                 <p>
-                  Vengo de la electrónica de potencia y la instrumentación industrial: más de 10 años diagnosticando equipos reales.
+                  Vengo de la electrónica de potencia y la instrumentación industrial: más de 10 años diagnosticando fallas en sistemas de energía críticos.
                 </p>
                 <p>
                   Allí aprendí una verdad fundamental: el software no flota en la nube; depende de la energía, la latencia de la red y la robustez del dispositivo.{" "}
@@ -159,10 +159,9 @@ export default function Home() {
                   </strong>
                 </p>
                 <ul>
-                  <li>Arduino</li>
-                  <li>ESP32</li>
-                  <li>Raspberry Pi</li>
+                  <li>Electrónica de potencia</li>
                   <li>Instrumentación</li>
+                  <li>Diagnóstico de fallas</li>
                   <li>Pruebas de Sistemas</li>
                 </ul>
               </article>
@@ -174,10 +173,10 @@ export default function Home() {
                   <span className="tt-w">Arquitectura</span> <span className="tt-b">Iterativa y Pragmática</span>
                 </h2>
                 <p>
-                  Me gradué como Ingeniero de Software para cerrar la brecha entre el dispositivo y la nube. Descubrí que la mejor arquitectura no se dibuja perfectamente antes de empezar, sino que evoluciona de forma iterativa junto con el código y las pruebas reales.
+                  Soy Ingeniero de Software y trabajo para cerrar la brecha entre el dispositivo y la nube. La mejor arquitectura no se dibuja perfecta antes de empezar: evoluciona con el código y las pruebas.
                 </p>
                 <p>
-                  <strong>Mi enfoque no es buscar la herramienta de moda,</strong> sino orquestar soluciones pragmáticas (como ecosistemas serverless de bajo costo) que resuelvan el problema hoy, con un plan claro y documentado para escalar mañana.
+                  <strong>Mi enfoque no es buscar la herramienta de moda,</strong> sino construir soluciones pragmáticas, como un backend serverless sin costo de servidores, que resuelvan el problema hoy y tengan un plan documentado para crecer.
                 </p>
                 <ul>
                   <li>Angular</li>
@@ -189,18 +188,18 @@ export default function Home() {
 
               {/* FASE 3 — DISPOSITIVO RFID a la izquierda / Tarjeta a la derecha */}
               <article className="j-card j-stage-card right device">
-                <div className="j-num">FASE 03 — MISIÓN: DECISIÓN BASADA EN DATOS</div>
+                <div className="j-num">FASE 03 — HOY: DEL DISPOSITIVO A LA NUBE</div>
                 <h2>
-                  <span className="tt-w">Hacia la Decisión</span> <span className="tt-b">Basada en Datos</span>
+                  <span className="tt-w">Del Dispositivo</span> <span className="tt-b">a la Nube</span>
                 </h2>
                 <p>
-                  Me interesa conectar dispositivos con software útil: capturar un evento, guardarlo y convertirlo en información clara. Hoy estoy fortaleciendo mis bases en análisis de datos.
+                  Conecto dispositivos con software útil: capturo un evento, lo guardo en la nube y lo convierto en información clara para decidir.
                 </p>
                 <ul>
                   <li>ESP32</li>
                   <li>IoT</li>
                   <li>Google Apps Script</li>
-                  <li>Python (básico)</li>
+                  <li>Simulación: Wokwi y Proteus</li>
                 </ul>
               </article>
 

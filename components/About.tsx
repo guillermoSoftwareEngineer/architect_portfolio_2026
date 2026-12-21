@@ -11,7 +11,7 @@ export default function About() {
         
         <article className="about-block">
           <p>
-            Soy ingeniero de software recién graduado, con más de 10 años en electrónica. Desarrollo con Angular y TypeScript, y construyo proyectos de IoT con ESP32. Documento qué funciona, qué falló y qué falta.
+            Soy Ingeniero de Software y vivo en Soacha, junto a Bogotá. Desarrollo con Angular y TypeScript, construyo sistemas IoT con ESP32 e hice este portafolio con Next.js y React. Mis más de 10 años en electrónica me dejaron un criterio: una falla no está resuelta hasta que se comprueba.
           </p>
         </article>
       </div>

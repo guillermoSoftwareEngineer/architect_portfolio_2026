@@ -105,7 +105,7 @@ export default function Projects() {
           <article className="p-card">
             <div className="p-head">
               <div>
-                <span className="p-ver">v1.0 MVP FUNCIONAL</span>
+                <span className="p-ver">v1.0 FUNCIONAL · SIMULACIÓN WOKWI</span>
                 <h3>Sistema de Telemetría RFID e Ingesta Serverless</h3>
               </div>
               <div className="tags">
@@ -123,7 +123,7 @@ export default function Projects() {
                   <div className="media-label">
                     <span className="media-dot" />
                     <i className="fas fa-play" style={{ fontSize: "0.55rem", color: "inherit" }} />
-                    <span>DEMO EN VIVO</span>
+                    <span>VIDEO DEMO</span>
                     {boostActive && (
                       <span style={{ marginLeft: "auto", fontSize: "0.6rem", color: "var(--accent-soft)", display: "inline-flex", alignItems: "center", gap: "3px" }}>
                         <i className="fas fa-volume-high" /> +27 dB
@@ -167,7 +167,7 @@ export default function Projects() {
               
               <h4>01 El Desafío</h4>
               <p>
-                Crear un sistema de control de acceso y diagnóstico remoto distribuido. El ESP32 actúa simulando el comportamiento de una máquina industrial o su tarjeta de red, detectando caídas de conexión y reconectando.
+                Diseñar un sistema de control de acceso y diagnóstico remoto que registre cada evento en la nube y detecte las caídas de conexión del dispositivo.
               </p>
               
               <h4>02 El Enfoque</h4>
@@ -177,7 +177,7 @@ export default function Projects() {
               
               <h4>03 El Resultado Real</h4>
               <p>
-                Un MVP funcional capaz de orquestar Control de Acceso y Heartbeats.
+                Un sistema funcional que decide el acceso en el dispositivo, registra cada evento en la nube y reporta su estado cada 30 segundos.
               </p>
 
               <h4>04 Versión 2</h4>
@@ -193,7 +193,7 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-play" />
-                  Ver Live Demo
+                  Ver demo
                 </a>
                 <a
                   className="p-btn repo"
@@ -211,7 +211,7 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-table" />
-                  Google Sheets en Vivo
+                  Ver registros
                 </a>
                 <a
                   className="p-btn wokwi"
@@ -227,7 +227,7 @@ export default function Projects() {
                   href={`${basePath}/build-logs/esp32-rfid`}
                 >
                   <i className="fas fa-sitemap" />
-                  Build Logs &amp; Arquitectura
+                  Bitácora y arquitectura
                 </a>
               </div>
             </div>
