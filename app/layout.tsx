@@ -9,11 +9,6 @@ const jsonLdPerson = {
   "jobTitle": "Ingeniero de Software",
   "description": SITE_DESCRIPTION,
   "url": SITE_URL,
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Bogotá",
-    "addressCountry": "CO"
-  },
   "sameAs": [
     "https://www.linkedin.com/in/guillermovasbendev",
     "https://github.com/guillermoSoftwareEngineer"

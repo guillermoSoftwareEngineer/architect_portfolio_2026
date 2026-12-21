@@ -12,4 +12,4 @@ export const PIEZAS = [
 
 export type PiezaId = (typeof PIEZAS)[number]["id"];
 
-export const NOTA_DISPOSITIVO = "Modelo 3D del montaje que simulé en Wokwi. No incluye cables ni resistencias.";
+export const NOTA_DISPOSITIVO = "Vista ilustrativa basada en la lista de materiales. No incluye cables ni resistencias.";

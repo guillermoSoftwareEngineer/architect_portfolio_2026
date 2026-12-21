@@ -6,12 +6,12 @@ export default function About() {
           <b>{"//"}</b> Sobre mí
         </span>
         <h2 className="sec-title">
-          <span className="tt-w">Quién</span> <span className="tt-b">soy</span>
+          <span className="tt-w">Mi Filosofía</span> <span className="tt-b">de Ingeniería</span>
         </h2>
         
         <article className="about-block">
           <p>
-            Soy Ingeniero de Software recién graduado y vivo en Bogotá, Colombia. Desarrollo con Angular y TypeScript, hice un proyecto IoT con ESP32 y construí este portafolio con Next.js y React. Antes trabajé más de 10 años en electrónica.
+            Soy ingeniero de software recién graduado, con más de 10 años en electrónica. Desarrollo con Angular y TypeScript, y construyo proyectos de IoT con ESP32. Documento qué funciona, qué falló y qué falta.
           </p>
         </article>
       </div>

@@ -145,36 +145,39 @@ export default function Home() {
             <div className="journey-content-col">
               {/* FASE 1 — ARDUINO a la izquierda / Tarjeta a la derecha */}
               <article className="j-card j-stage-card right">
-                <div className="j-num">FASE 01 — ORIGEN</div>
+                <div className="j-num">FASE 01 — ORIGEN: VALIDACIÓN Y SISTEMAS CRÍTICOS</div>
                 <h2>
-                  <span className="tt-w">Antes</span> <span className="tt-b">del software</span>
+                  <span className="tt-w">Validación y</span> <span className="tt-b">Sistemas Críticos</span>
                 </h2>
                 <p>
-                  Antes de estudiar software trabajé más de 10 años en electrónica, diagnosticando equipos de potencia.
+                  Vengo de la electrónica de potencia y la instrumentación industrial: más de 10 años diagnosticando equipos reales.
                 </p>
                 <p>
-                  Allí aprendí a revisar todo el recorrido antes de culpar a una sola pieza. Hoy lo aplico al depurar código.
+                  Allí aprendí una verdad fundamental: el software no flota en la nube; depende de la energía, la latencia de la red y la robustez del dispositivo.{" "}
+                  <strong>
+                    Aprendí a validar sistemas desde el circuito hasta la señal, entendiendo que un código &quot;perfecto&quot; falla si ignora el entorno operativo.
+                  </strong>
                 </p>
                 <ul>
-                  <li>Arduino (simulador)</li>
-                  <li>ESP32 (simulador)</li>
-                  <li>Raspberry Pi (simulador)</li>
+                  <li>Arduino</li>
+                  <li>ESP32</li>
+                  <li>Raspberry Pi</li>
                   <li>Instrumentación</li>
-                  <li>Diagnóstico</li>
+                  <li>Pruebas de Sistemas</li>
                 </ul>
               </article>
 
               {/* FASE 2 — MÓDULO OLED a la derecha / Tarjeta a la izquierda */}
               <article className="j-card j-stage-card left">
-                <div className="j-num">FASE 02 — SOFTWARE</div>
+                <div className="j-num">FASE 02 — TRANSFORMACIÓN: ARQUITECTURA ITERATIVA</div>
                 <h2>
-                  <span className="tt-w">Me formé como</span> <span className="tt-b">Ingeniero de Software</span>
+                  <span className="tt-w">Arquitectura</span> <span className="tt-b">Iterativa y Pragmática</span>
                 </h2>
                 <p>
-                  Me gradué como Ingeniero de Software. Desarrollo con Angular y TypeScript, y trabajo por versiones: una pequeña que funcione, que luego pruebo y mejoro.
+                  Me gradué como Ingeniero de Software para cerrar la brecha entre el dispositivo y la nube. Descubrí que la mejor arquitectura no se dibuja perfectamente antes de empezar, sino que evoluciona de forma iterativa junto con el código y las pruebas reales.
                 </p>
                 <p>
-                  <strong>Elijo la herramienta según el problema.</strong> En mi proyecto RFID usé Google Sheets y Apps Script porque eran gratis y suficientes.
+                  <strong>Mi enfoque no es buscar la herramienta de moda,</strong> sino orquestar soluciones pragmáticas (como ecosistemas serverless de bajo costo) que resuelvan el problema hoy, con un plan claro y documentado para escalar mañana.
                 </p>
                 <ul>
                   <li>Angular</li>
@@ -186,12 +189,12 @@ export default function Home() {
 
               {/* FASE 3 — DISPOSITIVO RFID a la izquierda / Tarjeta a la derecha */}
               <article className="j-card j-stage-card right device">
-                <div className="j-num">FASE 03 — HOY</div>
+                <div className="j-num">FASE 03 — MISIÓN: DECISIÓN BASADA EN DATOS</div>
                 <h2>
-                  <span className="tt-w">Del dispositivo</span> <span className="tt-b">a la pantalla</span>
+                  <span className="tt-w">Hacia la Decisión</span> <span className="tt-b">Basada en Datos</span>
                 </h2>
                 <p>
-                  Hice un control de acceso RFID, simulado en Wokwi: el ESP32 lee la tarjeta, el evento se guarda en Google Sheets y aparece en un panel web.
+                  Me interesa conectar dispositivos con software útil: capturar un evento, guardarlo y convertirlo en información clara. Hoy estoy fortaleciendo mis bases en análisis de datos.
                 </p>
                 <ul>
                   <li>ESP32</li>
