@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   }),
   env: {
     CALCULADORA_VIDEO: String(hayVideoCalculadora),
+    // Sin video, la calculadora solo se ve en desarrollo (npm run dev).
+    CALCULADORA_VISIBLE: String(hayVideoCalculadora || process.env.NODE_ENV === 'development'),
   },
   images: {
     unoptimized: true,
