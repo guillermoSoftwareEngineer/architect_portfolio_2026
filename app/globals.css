@@ -1334,7 +1334,9 @@ footer p {
     animation-duration: .01ms !important;
     /* Sin esto, una animación "infinite" sigue parpadeando. */
     animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    /* "none" y no una duración mínima: esa daba una transición a todos los
+       elementos, y Mermaid medía mal el diagrama de la bitácora. */
+    transition: none !important;
   }
 
   .journey-track {
