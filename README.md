@@ -8,7 +8,7 @@ Soy Guillermo Vásquez, Ingeniero de Software con experiencia en sistemas electr
 
 ## Qué encontrarás
 
-- **Sistema RFID con ESP32:** control de acceso con tarjetas, backend en Google Apps Script y registro en Google Sheets.
+- **Sistema RFID con ESP32:** control de acceso con tarjetas simulado en Wokwi, backend en Google Apps Script y registro en Google Sheets.
 - **[Bitácora del proyecto](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/build-logs/esp32-rfid):** decisiones, problemas, límites conocidos y diferencias con la versión 2.
 
 ## Tecnologías
@@ -24,7 +24,7 @@ Soy Guillermo Vásquez, Ingeniero de Software con experiencia en sistemas electr
 
 ## Detalles de la implementación
 
-- Las placas electrónicas están modeladas con código en `components/ThreeScene.tsx`.
+- Las placas electrónicas están modeladas con código: la escena está en `components/ThreeScene.tsx` y cada placa en su archivo `components/*Model.ts`.
 - Si el navegador no tiene WebGL, la página funciona completa sin la escena 3D.
 - Las animaciones respetan la preferencia de movimiento reducido del sistema.
 
