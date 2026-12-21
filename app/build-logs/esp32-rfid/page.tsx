@@ -207,7 +207,7 @@ export default function ESP32BuildLog() {
               borderLeft: "4px solid #10B981"
             }}>
               <p style={{ color: "var(--text)", margin: 0, fontSize: "0.95rem", lineHeight: 1.5 }}>
-                <strong>Nota sobre este documento:</strong> Esta bitácora describe la v1.0. La versión 2 ya está publicada (HTTP, cola en memoria y EEPROM) en <a href="https://github.com/guillermoSoftwareEngineer/gtech-device-v2" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-soft)" }}>gtech-device-v2</a>.
+                <strong>Nota sobre este documento:</strong> Esta bitácora describe la v1.0. La versión 2 está en desarrollo.
               </p>
             </div>
 
@@ -223,7 +223,7 @@ export default function ESP32BuildLog() {
                 <strong>El Problema:</strong> Si el dispositivo consulta la nube para cada acceso, depende de la red y responde más lento.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra «SIN CONEXION», hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes; la v2 agrega una cola en memoria para reducir esa pérdida.
+                <strong>La Solución:</strong> La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra «SIN CONEXION», hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes; la v2, en desarrollo, incluye una cola en memoria para reducir esa pérdida.
               </p>
             </div>
 
@@ -278,11 +278,11 @@ export default function ESP32BuildLog() {
               <CapabilityCard 
                 title="Validación local" 
                 value="Sin consultar la nube" 
-                description="La decisión de acceso se toma en el ESP32. La cola de eventos sin conexión llegó en la v2." 
+                description="La decisión de acceso se toma en el ESP32. La cola de eventos sin conexión es parte de la v2, en desarrollo." 
                 accentColor="#6366F1"
               />
               <CapabilityCard 
-                title="Versión 2 (publicada)" 
+                title="Versión 2 (en desarrollo)" 
                 value="Cola offline + EEPROM" 
                 description="Sigue usando HTTP. Agrega una cola en memoria de 20 eventos, tarjetas guardadas en EEPROM y reconexión WiFi con espera exponencial." 
                 accentColor="#F59E0B"

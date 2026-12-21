@@ -131,7 +131,7 @@ Documentar esta limitación y el camino de evolución es más valioso en un port
 
 ### Bloqueo por pérdida de conexión WiFi
 
-Las Guard Clauses detectan la ausencia de WiFi antes de intentar cualquier operación de red. La validación se hace contra la lista local, no contra la nube. En la v1, mientras no hay WiFi el dispositivo prioriza reconectar y no lee tarjetas; la cola de eventos pendientes llegó en la v2.
+Las Guard Clauses detectan la ausencia de WiFi antes de intentar cualquier operación de red. La validación se hace contra la lista local, no contra la nube. En la v1, mientras no hay WiFi el dispositivo prioriza reconectar y no lee tarjetas; la cola de eventos pendientes es parte de la v2, en desarrollo.
 
 La clave conceptual aquí es que un dispositivo IoT no puede depender de la nube para su función principal. La nube es para telemetría y registro, no para la operación core.
 
@@ -153,7 +153,7 @@ El aprendizaje: los problemas de integración entre capas rara vez aparecen en t
 
 ## La versión 2
 
-La [v2](https://github.com/guillermoSoftwareEngineer/gtech-device-v2) ya incorpora ArduinoJson, reconexión WiFi con espera exponencial, máquina de estados, tarjetas en EEPROM y una cola de eventos en memoria. Siguen pendientes el watchdog, MQTT y OTA.
+La v2, en desarrollo, incorpora ArduinoJson, reconexión WiFi con espera exponencial, máquina de estados, tarjetas en EEPROM y una cola de eventos en memoria. Siguen pendientes el watchdog, MQTT y OTA.
 
 ---
 

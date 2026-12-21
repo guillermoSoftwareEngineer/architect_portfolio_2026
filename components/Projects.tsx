@@ -105,7 +105,7 @@ export default function Projects() {
           <article className="p-card">
             <div className="p-head">
               <div>
-                <span className="p-ver">v1 · v2 · Simulado en Wokwi</span>
+                <span className="p-ver">v1 · Simulado en Wokwi · v2 en desarrollo</span>
                 <h3>Control de acceso RFID con ESP32</h3>
               </div>
               <div className="tags">
@@ -180,9 +180,9 @@ export default function Projects() {
                 En simulación, el sistema lee la tarjeta, decide el acceso, registra el evento y envía una señal de vida cada 30 segundos. La bitácora cuenta qué se rompió en el camino y cómo lo resolví.
               </p>
 
-              <h4>04 Versión 2</h4>
+              <h4>04 Versión 2 · en desarrollo</h4>
               <p>
-                <a href="https://github.com/guillermoSoftwareEngineer/gtech-device-v2" target="_blank" rel="noopener noreferrer">Corrige lo que la v1 dejaba expuesto.</a> Agrega una cola de eventos en memoria para conservar lecturas durante caídas breves de WiFi, tarjetas guardadas en la flash del ESP32 para que sobrevivan a un reinicio, reconexión con espera exponencial y máquina de estados.
+                Estoy trabajando en una cola de eventos para conservar lecturas durante caídas de WiFi, tarjetas guardadas en la flash del ESP32, reconexión con espera exponencial y una capa de seguridad más sólida.
               </p>
               
               <div className="p-links">

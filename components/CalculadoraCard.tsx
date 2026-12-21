@@ -41,20 +41,23 @@ export default function CalculadoraCard() {
       </div>
 
       <div className="p-body">
-        <div className="p-media" style={hasVideo ? undefined : { gridTemplateColumns: "1fr" }}>
-          {hasVideo && (
-            <div className="media-box">
-              <div className="media-label">
-                <span className="media-dot" />
-                <i className="fas fa-play" style={{ fontSize: "0.55rem", color: "inherit" }} />
-                <span>VIDEO DEMO</span>
-              </div>
-              <video controls preload="metadata">
+        <div className="p-media">
+          <div className="media-box">
+            <div className="media-label">
+              <span className="media-dot" />
+              <i className={hasVideo ? "fas fa-play" : "fas fa-video"} style={{ fontSize: "0.55rem", color: "inherit" }} />
+              <span>{hasVideo ? "Video demo" : "Video demo · próximamente"}</span>
+            </div>
+            {hasVideo ? (
+              <video controls preload="metadata" poster={CAPTURA.src}>
                 <source src={`${basePath}/videos/calculadora-demo.mp4`} type="video/mp4" />
                 Tu navegador no soporta video HTML5.
               </video>
-            </div>
-          )}
+            ) : (
+              // Portada provisional: muestra la parte de los datos; la imagen de al lado, el resultado.
+              <img src={CAPTURA.src} alt="Pantalla de la calculadora donde se escriben los datos" loading="lazy" style={{ objectPosition: "center 25%" }} />
+            )}
+          </div>
 
           <div className="media-box">
             <div className="media-label">

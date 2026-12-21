@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   path: "/build-logs/calculadora",
-  title: "Build Log: Calculadora de sistemas eléctricos",
+  title: "Bitácora: Calculadora de sistemas eléctricos",
   description: "Bitácora técnica de la calculadora de sistemas eléctricos en Angular: origen, estructura, errores corregidos y versión 2.",
 });
 
@@ -106,7 +106,7 @@ export default function CalculadoraBuildLog() {
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", marginBottom: "1.5rem" }}>
             <span className="badge" style={{ margin: 0 }}>
-              <i /> Build Log v1.0
+              <i /> Bitácora v1.0
             </span>
             <span style={{
               fontFamily: "var(--font-mono)",
@@ -144,10 +144,10 @@ export default function CalculadoraBuildLog() {
               <span className="tt-w">El Origen:</span> <span className="tt-b">Una herramienta para mi trabajo</span>
             </h2>
             <p>
-              Hacía un curso de Angular. Muchos proyectos de práctica eran listas de tareas y yo quería hacer algo diferente. Había visto en internet una imagen circular con las ecuaciones eléctricas y pensé que automatizarlas sería útil para estudiantes, técnicos e ingenieros.
+              En mi trabajo calculaba la potencia aparente y la corriente de UPS trifásicas. Con esos datos definía el porcentaje de carga de las pruebas de control de calidad y revisaba el calibre de los conductores en las tablas del RETIE.
             </p>
             <p>
-              También me servía en el empleo que tenía. La usé para calcular la potencia aparente y la corriente de UPS trifásicas. Con esos datos definía el porcentaje de carga de las pruebas de control de calidad y revisaba el calibre de los conductores en las tablas del RETIE.
+              En ese tiempo también hacía un curso de Angular y quería construir algo que se usara de verdad. Había visto en internet una imagen circular con las ecuaciones eléctricas y pensé que automatizarlas sería útil para mi trabajo y para estudiantes, técnicos e ingenieros.
             </p>
           </section>
 
@@ -208,7 +208,7 @@ export default function CalculadoraBuildLog() {
                 01 Publicar Angular en GitHub Pages
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
-                <strong>El Problema:</strong> No sabía cómo hacer que Angular se mostrara bien en GitHub Pages. La página 404 redirigía a un archivo que no estaba en esa ruta, y el sitio entró en un bucle.
+                <strong>El Problema:</strong> Al publicar en GitHub Pages, la página 404 redirigía a una ruta inexistente y el sitio entraba en un bucle.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
                 <strong>La Solución:</strong> Hice varios intentos con apoyo de IA, hasta ajustar la ruta base, las rutas internas y la página 404.
@@ -244,7 +244,6 @@ I = 1000 * kVA / (sqrt(3) * V)`}
             <ol className="num-list">
               <li>Que una fórmula se ejecute sin errores no significa que sea correcta: hay que compararla con un caso conocido.</li>
               <li>Mostrar la herramienta a otra persona me ayudó a encontrar errores que yo no había visto.</li>
-              <li>Al corregir las fórmulas también salieron algunas que eran válidas. Falta recuperarlas.</li>
             </ol>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1.25rem" }}>
@@ -257,7 +256,7 @@ I = 1000 * kVA / (sqrt(3) * V)`}
               <CapabilityCard
                 title="Versión 2 (en planes)"
                 value="Calibre según el RETIE"
-                description="Sugerir el calibre del conductor, recuperar más ecuaciones de análisis AC y agregar conexión delta y cargas desequilibradas."
+                description="Sugerir el calibre del conductor, recuperar las ecuaciones válidas de análisis AC que salieron al corregir las fórmulas y agregar conexión delta y cargas desequilibradas."
                 accentColor="#F59E0B"
               />
             </div>
@@ -288,7 +287,7 @@ I = 1000 * kVA / (sqrt(3) * V)`}
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-play" />
-                  Live Demo
+                  Probar demo
                 </a>
               </div>
             </div>
