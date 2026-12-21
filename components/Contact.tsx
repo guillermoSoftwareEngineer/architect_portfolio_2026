@@ -6,7 +6,7 @@ export default function Contact() {
           <span className="tt-w">Iniciemos una</span> <span className="tt-b">conversación</span>
         </h2>
         <p>
-          Busco mi primer empleo como desarrollador de software: frontend, IoT o integración de hardware y software.
+          Busco sumarme a un equipo como Ingeniero de Software junior. Me interesan el frontend, el IoT y la integración de hardware y software, y estoy abierto a otros roles de desarrollo. Puedes revisar mi código y mi bitácora antes de escribirme.
         </p>
         <div className="socials">
           <a
