@@ -94,7 +94,7 @@ export default function Projects() {
     <section className="solid" id="projects">
       <div className="wrap">
         <span className="sec-tag">
-          <b>{"//"}</b> Proyectos
+          <b>{"//"}</b> Portfolio
         </span>
         <h2 className="sec-title">
           <span className="tt-w">Evidencia de</span> <span className="tt-b">Capacidad</span>
@@ -105,8 +105,8 @@ export default function Projects() {
           <article className="p-card">
             <div className="p-head">
               <div>
-                <span className="p-ver">v1 · Simulado en Wokwi · v2 en desarrollo</span>
-                <h3>Control de acceso RFID con ESP32</h3>
+                <span className="p-ver">v1.0 MVP FUNCIONAL</span>
+                <h3>Sistema de Telemetría RFID e Ingesta Serverless</h3>
               </div>
               <div className="tags">
                 <span>ESP32 (C++)</span>
@@ -123,7 +123,7 @@ export default function Projects() {
                   <div className="media-label">
                     <span className="media-dot" />
                     <i className="fas fa-play" style={{ fontSize: "0.55rem", color: "inherit" }} />
-                    <span>VIDEO DEMO</span>
+                    <span>DEMO EN VIVO</span>
                     {boostActive && (
                       <span style={{ marginLeft: "auto", fontSize: "0.6rem", color: "var(--accent-soft)", display: "inline-flex", alignItems: "center", gap: "3px" }}>
                         <i className="fas fa-volume-high" /> +27 dB
@@ -167,17 +167,17 @@ export default function Projects() {
               
               <h4>01 El Desafío</h4>
               <p>
-                Un control de acceso que se desconecta sin avisar deja de registrar, y nadie lo nota. Quería registrar cada acceso y saber cuándo el dispositivo deja de responder, sin pagar servidores.
+                Crear un sistema de control de acceso y diagnóstico remoto distribuido. El ESP32 actúa simulando el comportamiento de una máquina industrial o su tarjeta de red, detectando caídas de conexión y reconectando.
               </p>
               
               <h4>02 El Enfoque</h4>
               <p>
-                El ESP32 valida la tarjeta contra una lista local, sin consultar la nube, y envía cada evento con un POST por HTTPS. Google Apps Script verifica un token antes de escribir en Google Sheets.
+                El ESP32 valida la tarjeta localmente y envía cada evento por HTTP POST. Una capa serverless en Google Apps Script verifica un token antes de escribir en Google Sheets.
               </p>
               
               <h4>03 El Resultado Real</h4>
               <p>
-                En simulación, el sistema lee la tarjeta, decide el acceso, registra el evento y envía una señal de vida cada 30 segundos. La bitácora cuenta qué se rompió en el camino y cómo lo resolví.
+                Un MVP funcional capaz de orquestar Control de Acceso y Heartbeats.
               </p>
 
               <h4>04 Versión 2 · en desarrollo</h4>
@@ -193,7 +193,7 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-play" />
-                  Ver panel
+                  Ver Live Demo
                 </a>
                 <a
                   className="p-btn repo"
@@ -202,7 +202,7 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fab fa-github" />
-                  GitHub
+                  Repositorio GitHub
                 </a>
                 <a
                   className="p-btn sheets"
@@ -211,7 +211,7 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-table" />
-                  Registros
+                  Google Sheets en Vivo
                 </a>
                 <a
                   className="p-btn wokwi"
@@ -220,14 +220,14 @@ export default function Projects() {
                   rel="noopener noreferrer"
                 >
                   <i className="fas fa-microchip" />
-                  Wokwi
+                  Simulación Wokwi
                 </a>
                 <a
                   className="p-btn logs"
                   href={`${basePath}/build-logs/esp32-rfid`}
                 >
                   <i className="fas fa-sitemap" />
-                  Bitácora
+                  Build Logs &amp; Arquitectura
                 </a>
               </div>
             </div>

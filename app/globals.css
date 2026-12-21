@@ -630,12 +630,6 @@ h1 .role {
   font-weight: 600;
 }
 
-.j-card .j-lema {
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 1.125rem;
-}
-
 .j-card ul {
   list-style: none;
   margin-top: 1rem;

@@ -2,12 +2,11 @@ export default function Contact() {
   return (
     <section className="solid contact" id="contact">
       <div className="wrap">
-        <span className="sec-tag">Disponible · Soacha (Bogotá)</span>
         <h2>
-          <span className="tt-w">¿Tu producto vive entre</span> <span className="tt-b">un dispositivo y una pantalla?</span>
+          <span className="tt-w">Iniciemos una</span> <span className="tt-b">conversación</span>
         </h2>
         <p>
-          Busco sumarme a un equipo como desarrollador frontend con Angular, de IoT con ESP32 o de integración hardware-software. Puedes revisar mi código y mis bitácoras antes de escribirme.
+          Busco mi primer empleo como desarrollador de software: frontend, IoT o integración de hardware y software.
         </p>
         <div className="socials">
           <a
@@ -39,7 +38,7 @@ export default function Contact() {
         
         <a className="btn btn-primary" href="mailto:guillermovasbendev@gmail.com">
           <i className="fas fa-paper-plane" />
-          Escríbeme
+          Enviar Mensaje
         </a>
 
         <p className="contact-email">

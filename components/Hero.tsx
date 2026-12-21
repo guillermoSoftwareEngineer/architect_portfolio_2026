@@ -19,14 +19,14 @@ export default function Hero() {
       <div className="hero-inner">
         <span className="badge">
           <i />
-          Ingeniero de Software · Frontend e IoT
+          Disponible para nuevos desafíos técnicos
         </span>
         <h1>
           Guillermo Vásquez
-          <span className="role">Encuentro la falla entre el dispositivo y la pantalla.</span>
+          <span className="role">Ingeniero de Software con experiencia en sistemas electrónicos</span>
         </h1>
         <p className="hero-lead">
-          Desarrollo aplicaciones web con Angular y TypeScript y conecto el ESP32 con servicios en la nube. Llego con más de 10 años diagnosticando fallas en sistemas de energía críticos, y depuro código con el mismo método.
+          Construyo soluciones que entienden tanto el hardware que las ejecuta, como el software que las orquesta. Transformo limitaciones físicas y restricciones de presupuesto en arquitecturas iterativas, funcionales y escalables.
         </p>
         <div className="cta-row">
           <a
@@ -35,18 +35,18 @@ export default function Hero() {
             onClick={(e) => handleScrollTo(e, "projects")}
           >
             <i className="fas fa-folder-open" />
-            Ver proyectos
+            Ver Proyectos y Arquitectura
           </a>
           <a
             className="btn btn-ghost"
             href={`${basePath}/#contact`}
             onClick={(e) => handleScrollTo(e, "contact")}
           >
-            Escríbeme
+            Hablemos de Ingeniería
           </a>
         </div>
       </div>
-      <div className="scroll-cue">Desliza</div>
+      <div className="scroll-cue">Scroll</div>
     </header>
   );
 }
