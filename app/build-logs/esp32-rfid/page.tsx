@@ -242,7 +242,7 @@ export default function ESP32BuildLog() {
                 code="http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);"
               />
               <p style={{ color: "var(--dim)", fontSize: "var(--t-small)", margin: "0.5rem 0 0" }}>
-                Comentario corregido; el repositorio se actualizará después.
+                En el repositorio, el comentario de esta línea aún tiene la explicación anterior; lo corregiré en la próxima actualización.
               </p>
             </div>
 

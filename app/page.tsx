@@ -156,7 +156,7 @@ export default function Home() {
                   Allí aprendí a revisar todo el recorrido antes de culpar a una sola pieza. Hoy lo aplico al depurar código.
                 </p>
                 <ul>
-                  <li>Arduino</li>
+                  <li>Arduino (simulador)</li>
                   <li>ESP32 (simulador)</li>
                   <li>Raspberry Pi (simulador)</li>
                   <li>Instrumentación</li>
