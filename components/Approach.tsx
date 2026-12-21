@@ -3,41 +3,41 @@ export default function Approach() {
     <section className="solid" id="approach">
       <div className="wrap">
         <span className="sec-tag">
-          <b>{"//"}</b> Enfoque &amp; Diferenciadores
+          <b>{"//"}</b> Enfoque
         </span>
         <h2 className="sec-title">
-          <span className="tt-w">Criterios de</span>{" "}
-          <span className="tt-b">Ingeniería Real</span>
+          <span className="tt-w">Cómo</span>{" "}
+          <span className="tt-b">trabajo</span>
         </h2>
         <p className="sec-lead">
-          Pragmatismo, entendimiento profundo del stack e iteración orientada a valor.
+          Tres hábitos que aplico en cada proyecto.
         </p>
         <div className="approach-grid">
 
-          {/* Bloque 1: Visión de Stack Completo */}
+          {/* Bloque 1 */}
           <article className="a-card">
             <i className="fas fa-layer-group a-icon" />
-            <h3>Visión de Stack Completo</h3>
+            <h3>Sigo el dato completo</h3>
             <p>
-              Entiendo lo que sucede en el Edge. Documento flujos completos porque sé cómo se comporta la señal desde el sensor hasta la base de datos.
+              Reviso el recorrido desde la lectura del sensor hasta lo que ve el usuario en pantalla.
             </p>
           </article>
 
-          {/* Bloque 2: Pragmatismo y Eficiencia Sistémica */}
+          {/* Bloque 2 */}
           <article className="a-card">
             <i className="fas fa-scale-balanced a-icon" />
-            <h3>Pragmatismo y Eficiencia Sistémica</h3>
+            <h3>Empiezo simple</h3>
             <p>
-              Trato la infraestructura con criterios de ingeniería real: si un componente no aporta valor, consume recursos innecesarios o añade fricción, se refactoriza o se elimina. Prefiero un MVP serverless de costo cero que funcione hoy, sobre una sobreingeniería costosa que no se usa.
+              Prefiero una versión pequeña que funcione a una grande sin terminar.
             </p>
           </article>
 
-          {/* Bloque 3: Evolución hacia los Datos */}
+          {/* Bloque 3 */}
           <article className="a-card">
-            <i className="fas fa-chart-line a-icon" />
-            <h3>Evolución hacia los Datos</h3>
+            <i className="fas fa-book-open a-icon" />
+            <h3>Cuento lo que falló</h3>
             <p>
-              Un sistema que solo almacena datos es un sistema a medias. Mi objetivo es dotar a mis arquitecturas de capacidades analíticas, transformando telemetría cruda en insights accionables para el negocio.
+              En mis bitácoras explico los errores, lo que aprendí y lo que falta.
             </p>
           </article>
 

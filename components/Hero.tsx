@@ -19,14 +19,14 @@ export default function Hero() {
       <div className="hero-inner">
         <span className="badge">
           <i />
-          Disponible para nuevos desafíos técnicos
+          Busco mi primer empleo en software
         </span>
         <h1>
           Guillermo Vásquez
           <span className="role">Ingeniero de Software con experiencia en sistemas electrónicos</span>
         </h1>
         <p className="hero-lead">
-          Construyo soluciones que entienden tanto el hardware que las ejecuta, como el software que las orquesta. Transformo limitaciones físicas y restricciones de presupuesto en arquitecturas iterativas, funcionales y escalables.
+          Desarrollo aplicaciones web con Angular y TypeScript, y proyectos IoT con ESP32. Mis años en electrónica me ayudan a entender el equipo que hay detrás del código.
         </p>
         <div className="cta-row">
           <a
@@ -35,14 +35,14 @@ export default function Hero() {
             onClick={(e) => handleScrollTo(e, "projects")}
           >
             <i className="fas fa-folder-open" />
-            Ver Proyectos y Arquitectura
+            Ver mi proyecto
           </a>
           <a
             className="btn btn-ghost"
             href={`${basePath}/#contact`}
             onClick={(e) => handleScrollTo(e, "contact")}
           >
-            Hablemos de Ingeniería
+            Contactarme
           </a>
         </div>
       </div>

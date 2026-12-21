@@ -116,8 +116,8 @@ export default function ThreeScene() {
 
     /* ---------- Catálogo de Hardware (0: Pi, 1: Arduino, 2: dispositivo RFID, 3: OLED) ---------- */
     const boards = [
-      { id: 'pi',    g: buildRaspberry(kit), scale: 1.05, label: 'RASPBERRY PI 5<br>SoC | GPIO 40p | Edge Node' },
-      { id: 'ardu',  g: onlyHero ? new THREE.Group() : buildArduino(kit), scale: 1.18, label: 'ARDUINO UNO<br>ATmega328 | E/S | Automatización' },
+      { id: 'pi',    g: buildRaspberry(kit), scale: 1.05, label: 'RASPBERRY PI 5<br>Modelo 3D ilustrativo' },
+      { id: 'ardu',  g: onlyHero ? new THREE.Group() : buildArduino(kit), scale: 1.18, label: 'ARDUINO UNO<br>Modelo 3D ilustrativo' },
       { id: 'rfid',  g: device?.root ?? new THREE.Group(), scale: 1, label: `DISPOSITIVO RFID CON ESP32<br>${NOTA_DISPOSITIVO}` },
       { id: 'gauge', g: oled?.root ?? new THREE.Group(), scale: 1.62, label: 'MÓDULO OLED<br>I²C | Gráfico de barras' },
     ];
@@ -137,8 +137,8 @@ export default function ThreeScene() {
     // Mapeo riguroso de fases según especificación:
     // Hero -> 0 (Raspberry Pi 5) [Derecha]
     // Fase 01 (Origen) -> 1 (Arduino Uno) [Izquierda]
-    // Fase 02 (Transformación / Métricas) -> 3 (Módulo OLED) [Derecha]
-    // Fase 03 (Misión / IoT & Edge) -> 2 (dispositivo RFID) [Izquierda]
+    // Fase 02 (Software) -> 3 (Módulo OLED) [Derecha]
+    // Fase 03 (Hoy) -> 2 (dispositivo RFID) [Izquierda]
     const phaseBoardMap: Record<string, number> = {
       hero: 0,
       '0': 1,
