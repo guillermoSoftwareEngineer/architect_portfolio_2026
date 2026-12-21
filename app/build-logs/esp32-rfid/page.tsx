@@ -235,14 +235,15 @@ export default function ESP32BuildLog() {
                 <strong>El Problema:</strong> Las herramientas gratuitas como Google Apps Script tienen límites de ejecución y una latencia inicial (cold start) que puede hacer que un POST del ESP32 falle o se agote el tiempo de espera.
               </p>
               <p style={{ color: "var(--text)", margin: "0 0 0.75rem" }}>
-                <strong>La Solución:</strong> Forcé al cliente HTTP del ESP32 a seguir redirecciones estrictas (<code>HTTPC_STRICT_FOLLOW_REDIRECTS</code>), ya que Apps Script redirige las peticiones. En el backend, un <code>try/catch</code> guarda cualquier excepción en la hoja Logs. La v1 no reintenta envíos fallidos: si un POST falla, el evento se pierde y solo queda el código de respuesta en el monitor serial.
+                <strong>La Solución:</strong> Apps Script guarda los datos al recibir el POST y luego responde con una redirección 302. Con <code>HTTPC_STRICT_FOLLOW_REDIRECTS</code>, el ESP32 sigue esa redirección con un GET y puede leer la respuesta final. En el backend, un <code>try/catch</code> guarda cualquier excepción en la hoja Logs. La v1 no reintenta envíos fallidos: si un POST falla, el evento se pierde y solo queda el código de respuesta en el monitor serial.
               </p>
               <TerminalBlock 
                 title="firmware/esp32-rfid/esp32-rfid.ino — Seguir la redirección de Apps Script"
-                code={`// fuerza al ESP32 a seguir la redireccion 302 de Google Apps Script
-// sin esto el POST se convierte en GET y los datos no llegan al backend
-http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);`} 
+                code="http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);"
               />
+              <p style={{ color: "var(--dim)", fontSize: "var(--t-small)", margin: "0.5rem 0 0" }}>
+                En el repositorio, el comentario de esta línea aún tiene la explicación anterior; lo corregiré en la próxima actualización.
+              </p>
             </div>
 
             <div>
