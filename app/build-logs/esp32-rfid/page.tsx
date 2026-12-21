@@ -145,6 +145,9 @@ export default function ESP32BuildLog() {
             <p>
               Este proyecto nació de un rechazo. Me postulé a una posición técnica y mi perfil no pasó el filtro automático. En lugar de quedarme ahí, decidí demostrar lo que sé hacer con un sistema funcional y documentado. Aquí cuento cómo funciona, qué falló y qué aprendí.
             </p>
+            <p>
+              Elegí un control de acceso porque tiene un problema concreto: cuando alguien reporta que el lector no responde y no hay datos, toca ir hasta el equipo para saber qué pasó. Quería ver a distancia los accesos y el estado del dispositivo, sin pagar servidores.
+            </p>
           </section>
 
           {/* SECCIÓN: ESTRUCTURA DEL SISTEMA */}
@@ -246,9 +249,40 @@ export default function ESP32BuildLog() {
               </p>
             </div>
 
+            <div style={{ marginBottom: "2rem" }}>
+              <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
+                03 Saber cuándo un equipo dejó de responder
+              </h3>
+              <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
+                <strong>El Problema:</strong> Si un lector se desconecta, nadie lo nota hasta que alguien intenta entrar. Y si el programa espera 30 segundos con <code>delay()</code> entre una señal y otra, durante ese tiempo no puede leer tarjetas.
+              </p>
+              <p style={{ color: "var(--text)", margin: "0 0 0.75rem" }}>
+                <strong>La Solución:</strong> El ESP32 envía una señal de vida cada 30 segundos y mide ese intervalo con <code>millis()</code>, así sigue leyendo tarjetas entre una señal y la siguiente. Si pasan 2 minutos sin recibir datos, el panel marca el equipo como Offline.
+              </p>
+              <TerminalBlock 
+                title="firmware/esp32-rfid/esp32-rfid.ino — Señal de vida cada 30 segundos"
+                code={`if (millis() - ultimoHeartbeat > INTERVALO_HEARTBEAT) {
+  enviarHeartbeat();
+  ultimoHeartbeat = millis();
+}`}
+              />
+            </div>
+
+            <div style={{ marginBottom: "2rem" }}>
+              <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
+                04 Las tarjetas autorizadas viven en el código
+              </h3>
+              <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
+                <strong>El Problema:</strong> En la v1, agregar o quitar una tarjeta obliga a cambiar el firmware y volver a cargarlo en el dispositivo.
+              </p>
+              <p style={{ color: "var(--text)", margin: 0 }}>
+                <strong>La Solución:</strong> Lo acepté para tener una primera versión funcionando, pero no sirve para administrar muchos equipos. Por eso la v2, en desarrollo, guarda las tarjetas en la memoria flash del ESP32.
+              </p>
+            </div>
+
             <div>
               <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
-                03 De los datos crudos a la información útil
+                05 De los datos crudos a la información útil
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
                 <strong>El Problema:</strong> Una hoja de cálculo de logs no facilita un diagnóstico rápido o una auditoría técnica.
