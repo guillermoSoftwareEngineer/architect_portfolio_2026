@@ -1,15 +1,22 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
 import CalculadoraCard from "./CalculadoraCard";
+import MermaidChart from "./MermaidChart";
+
+const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
+
+const ARQUITECTURA = {
+  src: `${basePath}/images/system-architecture-es.png`,
+  alt: "Diagrama de arquitectura del sistema ESP32-RFID",
+  width: 1536,
+  height: 1024,
+};
 
 export default function Projects() {
-  const [lightboxOpen, setLightboxOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const [boostActive, setBoostActive] = useState(false);
-  const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
 
   // Cadena de procesamiento de audio (Web Audio API):
   // El video original promedia -41.4 dB; filtramos graves, pre-amplificamos y limitamos picos
@@ -81,15 +88,6 @@ export default function Projects() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [lightboxOpen]);
-
   return (
     <section className="solid" id="projects">
       <div className="wrap">
@@ -137,7 +135,7 @@ export default function Projects() {
                     crossOrigin="anonymous"
                     controls
                     preload="metadata"
-                    poster={`${basePath}/images/system-architecture-es.png`}
+                    poster={ARQUITECTURA.src}
                   >
                     <source
                       src={`${basePath}/videos/esp32-rfid-iot-telemetry-demo.mp4`}
@@ -152,15 +150,14 @@ export default function Projects() {
                     <span className="media-dot blue" />
                     <i className="fas fa-table-cells-large" style={{ fontSize: "0.65rem", color: "inherit" }} />
                     <span>ARQUITECTURA DEL SISTEMA</span>
-                    <span className="zoom-hint">— clic para ampliar</span>
+                    <span className="zoom-hint">— Ampliar con lupa</span>
                   </div>
-                  <img
-                    id="archDiagramImg"
-                    src={`${basePath}/images/system-architecture-es.png`}
-                    alt="Diagrama de arquitectura del sistema ESP32-RFID"
-                    loading="lazy"
-                    className="zoomable-img"
-                    onClick={() => setLightboxOpen(true)}
+                  <MermaidChart
+                    image={ARQUITECTURA}
+                    title="Arquitectura del sistema RFID"
+                    preview={(abrir) => (
+                      <img src={ARQUITECTURA.src} alt={ARQUITECTURA.alt} loading="lazy" className="zoomable-img" onClick={abrir} />
+                    )}
                   />
                 </div>
               </div>
@@ -264,37 +261,6 @@ export default function Projects() {
           */}
         </div>
       </div>
-
-      {/* Lightbox renderizado fuera de .solid para quedar sobre el navbar */}
-      {lightboxOpen && typeof document !== "undefined" && createPortal(
-        <div
-          className="lightbox open"
-          id="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Diagrama de arquitectura ampliado"
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button
-            className="lightbox-close"
-            id="lightboxClose"
-            aria-label="Cerrar"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxOpen(false);
-            }}
-          >
-            <i className="fas fa-xmark" />
-          </button>
-          <img
-            id="lightboxImg"
-            src={`${basePath}/images/system-architecture-es.png`}
-            alt="Diagrama de arquitectura ampliado"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>,
-        document.body
-      )}
     </section>
   );
 }
