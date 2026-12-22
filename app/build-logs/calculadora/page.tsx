@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import MermaidChart from "@/components/MermaidChart";
 import { pageMetadata } from "@/lib/site";
 
+const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
+
 // Mientras esté oculta, la página 404 no debe mencionarla.
 const visible = process.env.CALCULADORA_VISIBLE === "true";
 
@@ -202,6 +204,17 @@ export default function CalculadoraBuildLog() {
   class F,G data;
   class H,I consumer;`}
             />
+
+            <MermaidChart
+              title="Lámina 1"
+              caption="Lámina 1 · Fórmulas de corriente continua, monofásica y trifásica."
+              image={{
+                src: `${basePath}/images/formulas-electricas-1.svg`,
+                alt: "Lámina 1 de fórmulas eléctricas: ruedas de corriente continua, alterna monofásica y alterna trifásica, triángulo de potencias, reactancia e impedancia, y símbolos con sus unidades",
+                width: 2800,
+                height: 1900,
+              }}
+            />
           </section>
 
           {/* SECCIÓN: DESAFÍOS Y SOLUCIONES */}
@@ -239,6 +252,16 @@ I = kVA / (1.73 * V)
 
 // Ahora: el resultado queda en amperios
 I = 1000 * kVA / (sqrt(3) * V)`}
+              />
+              <MermaidChart
+                title="Lámina 2"
+                caption="Lámina 2 · Trifásico con impedancia. Válido con V e I de línea, carga equilibrada en estrella y R, X, Z por fase."
+                image={{
+                  src: `${basePath}/images/formulas-electricas-2.svg`,
+                  alt: "Lámina 2 de fórmulas eléctricas: trifásico con impedancia, con las ecuaciones de V, I, Z, R, X, P, S, Q, cos φ, sen φ y tg φ, y una lista de errores comunes",
+                  width: 2800,
+                  height: 1900,
+                }}
               />
             </div>
           </section>

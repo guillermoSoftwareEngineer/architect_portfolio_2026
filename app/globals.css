@@ -97,6 +97,8 @@ img, video {
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  /* El canvas mide el ancho de la ventana con la barra de scroll incluida: se recorta lo que sobra. */
+  overflow-x: clip;
 }
 
 #hero-canvas {

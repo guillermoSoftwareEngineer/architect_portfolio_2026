@@ -1,29 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import MermaidChart from "./MermaidChart";
 
 const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
 // next.config.ts lo pone en "true" cuando existe public/videos/calculadora-demo.mp4.
 const hasVideo = process.env.CALCULADORA_VIDEO === "true";
 
-const CAPTURA = {
-  src: `${basePath}/images/calculadora-resultado.png`,
-  alt: "Resultado de la calculadora: 220 V y 10 A en trifásico dan 3.810,51 W, con la fórmula aplicada",
+// Portada del espacio del video.
+const CAPTURA = `${basePath}/images/calculadora-resultado.png`;
+
+const FORMULAS = {
+  src: `${basePath}/images/formulas-electricas-1.svg`,
+  alt: "Lámina de fórmulas eléctricas: corriente continua, alterna monofásica y trifásica, triángulo de potencias y reactancias",
+  width: 2800,
+  height: 1900,
 };
 
 export default function CalculadoraCard() {
-  const [ampliada, setAmpliada] = useState(false);
-
-  useEffect(() => {
-    if (!ampliada) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAmpliada(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [ampliada]);
-
   return (
     <article className="p-card">
       <div className="p-head">
@@ -49,13 +42,13 @@ export default function CalculadoraCard() {
               <span>{hasVideo ? "Video demo" : "Video demo · próximamente"}</span>
             </div>
             {hasVideo ? (
-              <video controls preload="metadata" poster={CAPTURA.src}>
+              <video controls preload="metadata" poster={CAPTURA}>
                 <source src={`${basePath}/videos/calculadora-demo.mp4`} type="video/mp4" />
                 Tu navegador no soporta video HTML5.
               </video>
             ) : (
-              // Portada provisional: muestra la parte de los datos; la imagen de al lado, el resultado.
-              <img src={CAPTURA.src} alt="Pantalla de la calculadora donde se escriben los datos" loading="lazy" style={{ objectPosition: "center 25%" }} />
+              // Portada provisional: muestra la parte de los datos.
+              <img src={CAPTURA} alt="Pantalla de la calculadora donde se escriben los datos" loading="lazy" style={{ objectPosition: "center 25%" }} />
             )}
           </div>
 
@@ -63,16 +56,15 @@ export default function CalculadoraCard() {
             <div className="media-label">
               <span className="media-dot blue" />
               <i className="fas fa-image" style={{ fontSize: "0.65rem", color: "inherit" }} />
-              <span>RESULTADO DE UN CÁLCULO</span>
-              <span className="zoom-hint">— clic para ampliar</span>
+              <span>FÓRMULAS</span>
+              <span className="zoom-hint">— Clic para ampliar con lupa</span>
             </div>
-            <img
-              src={CAPTURA.src}
-              alt={CAPTURA.alt}
-              loading="lazy"
-              className="zoomable-img"
-              style={{ objectPosition: "center 88%" }}
-              onClick={() => setAmpliada(true)}
+            <MermaidChart
+              image={FORMULAS}
+              title="Fórmulas de la calculadora"
+              preview={(abrir) => (
+                <img src={FORMULAS.src} alt={FORMULAS.alt} loading="lazy" className="zoomable-img" onClick={abrir} />
+              )}
             />
           </div>
         </div>
@@ -117,26 +109,6 @@ export default function CalculadoraCard() {
           </a>
         </div>
       </div>
-
-      {ampliada && createPortal(
-        <div
-          className="lightbox open"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Captura de la calculadora ampliada"
-          onClick={() => setAmpliada(false)}
-        >
-          <button className="lightbox-close" aria-label="Cerrar" onClick={() => setAmpliada(false)}>
-            <i className="fas fa-xmark" />
-          </button>
-          <img
-            src={CAPTURA.src}
-            alt={CAPTURA.alt}
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>,
-        document.body
-      )}
     </article>
   );
 }
