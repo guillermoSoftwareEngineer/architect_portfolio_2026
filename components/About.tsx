@@ -11,7 +11,16 @@ export default function About() {
         
         <article className="about-block">
           <p>
-            Soy ingeniero de software recién graduado, con más de 10 años en electrónica. Desarrollo con Angular y TypeScript, y construyo proyectos de IoT con ESP32. Documento qué funciona, qué falló y qué falta.
+            Soy Guillermo Vásquez, Ingeniero de Software. Antes de dedicarme al software pasé más de una década en la electrónica, diagnosticando sistemas de energía que protegen operaciones críticas.
+          </p>
+          <p>
+            Ahí descubrí lo que me mueve: entender cómo funcionan las cosas por dentro. Esa curiosidad me llevó a la Ingeniería de Software, donde hoy desarrollo aplicaciones web y proyectos IoT.
+          </p>
+          <p>
+            Mi punto fuerte es ver el sistema completo: entiendo tanto el hardware como el software que lo controla, y abordo cada problema con el hábito de planificar antes de ejecutar.
+          </p>
+          <p>
+            Me interesan especialmente la inteligencia artificial y los sistemas que conectan el mundo físico con el digital.
           </p>
         </article>
       </div>

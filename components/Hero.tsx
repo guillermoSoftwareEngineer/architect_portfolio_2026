@@ -26,7 +26,7 @@ export default function Hero() {
           <span className="role">Ingeniero de Software con experiencia en sistemas electrónicos</span>
         </h1>
         <p className="hero-lead">
-          Construyo soluciones que entienden tanto el hardware que las ejecuta, como el software que las orquesta. Transformo limitaciones físicas y restricciones de presupuesto en arquitecturas iterativas, funcionales y escalables.
+          Construyo soluciones que entienden tanto el hardware que las ejecuta como el software que las orquesta. Transformo limitaciones físicas en arquitecturas funcionales, eficientes y de bajo costo operativo, preparadas para escalar.
         </p>
         <div className="cta-row">
           <a

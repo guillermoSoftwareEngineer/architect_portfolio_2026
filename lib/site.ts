@@ -6,7 +6,7 @@ export const SITE_URL = "https://guillermosoftwareengineer.github.io/architect_p
 export const SITE_NAME = "Guillermo Vásquez Portafolio";
 export const SITE_TITLE = "Guillermo Vásquez | Ingeniero de Software";
 export const SITE_DESCRIPTION =
-  "Construyo soluciones que entienden tanto el hardware que las ejecuta como el software que las orquesta. Arquitecturas iterativas, funcionales y escalables.";
+  "Construyo soluciones que entienden tanto el hardware que las ejecuta como el software que las orquesta. Arquitecturas funcionales, eficientes y de bajo costo operativo, preparadas para escalar.";
 
 /**
  * Devuelve la URL absoluta de una ruta del sitio.
