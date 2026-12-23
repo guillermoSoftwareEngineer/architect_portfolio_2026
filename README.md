@@ -1,15 +1,17 @@
 # Portafolio de Guillermo Vásquez
 
+**[Ver el portafolio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/)**
+
 Soy Guillermo Vásquez, Ingeniero de Software con experiencia en sistemas electrónicos. Este es el código de mi portafolio, donde muestro mis proyectos y documento cómo los construí.
 
-**[Ver el sitio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/)**
+[![Recorrido por la portada: una Raspberry Pi 5, un módulo OLED y el dispositivo RFID en 3D cambian al bajar por la página](.github/portada.webp)](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/)
 
-![Portada del portafolio](public/og-image.png)
+## Proyectos
 
-## Qué encontrarás
-
-- **Sistema RFID con ESP32:** control de acceso con tarjetas simulado en Wokwi, backend en Google Apps Script y registro en Google Sheets.
-- **[Bitácora del proyecto](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/build-logs/esp32-rfid):** decisiones, problemas, límites conocidos y diferencias con la versión 2.
+| Proyecto | Qué hace | Más información |
+|---|---|---|
+| Sistema RFID con ESP32 | Control de acceso con tarjetas simulado en Wokwi, backend en Google Apps Script y registro en Google Sheets | [Bitácora](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/build-logs/esp32-rfid) |
+| Calculadora eléctrica | Resuelve circuitos monofásicos, trifásicos y de corriente alterna, y muestra la fórmula aplicada | [Demo](https://guillermosoftwareengineer.github.io/calculadora2025/) y [bitácora](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/build-logs/calculadora) |
 
 ## Tecnologías
 
@@ -22,43 +24,30 @@ Soy Guillermo Vásquez, Ingeniero de Software con experiencia en sistemas electr
 | Diagramas | Mermaid |
 | Publicación | GitHub Actions y GitHub Pages |
 
-## Detalles de la implementación
+## Cómo está construido
 
-- Las placas electrónicas están modeladas con código: la escena está en `components/ThreeScene.tsx` y cada placa en su archivo `components/*Model.ts`.
-- Si el navegador no tiene WebGL, la página funciona completa sin la escena 3D.
-- Las animaciones respetan la preferencia de movimiento reducido del sistema.
+Las placas electrónicas están modeladas con código: la escena está en `components/ThreeScene.tsx` y cada placa en su archivo `components/*Model.ts`. Si el navegador no tiene WebGL, la página funciona completa sin la escena 3D. Las animaciones respetan la preferencia de movimiento reducido del sistema.
 
-## Ejecutarlo en local
+| Carpeta | Contenido |
+|---|---|
+| `app/` | Páginas, bitácoras y metadatos |
+| `components/` | Secciones de la página y escena 3D |
+| `content/` | Contenido en MDX |
+| `lib/` | Configuración del sitio y utilidades |
+| `public/` | Imágenes y videos |
 
-Necesitas Node.js 20.9 o superior.
+## Desarrollo y publicación
 
-```bash
-git clone https://github.com/guillermoSoftwareEngineer/architect_portfolio_2026.git
-cd architect_portfolio_2026
-npm ci
-npm run dev
-```
+El proyecto necesita Node.js 20.9 o superior.
 
-Abre [http://localhost:3000](http://localhost:3000).
+| Comando | Qué hace |
+|---|---|
+| `npm ci` | Instala las dependencias |
+| `npm run dev` | Abre el entorno de desarrollo |
+| `npm run build:gh` | Genera la misma compilación que se publica |
 
-## Publicación
-
-Cada `push` a `main` genera el sitio estático y lo publica en GitHub Pages. Para comprobar antes la misma compilación:
-
-```bash
-npm run build:gh
-```
-
-## Estructura
-
-```text
-app/          Páginas, bitácoras y metadatos
-components/   Secciones de la página y escena 3D
-content/      Contenido en MDX
-lib/          Configuración del sitio y utilidades
-public/       Imágenes y videos
-```
+Cada cambio en `main` genera el sitio estático y lo publica en GitHub Pages.
 
 ## Contacto
 
-[LinkedIn](https://www.linkedin.com/in/guillermovasbendev/) · [GitHub](https://github.com/guillermoSoftwareEngineer) · [guillermovasbendev@gmail.com](mailto:guillermovasbendev@gmail.com)
+Me puedes escribir a [guillermovasbendev@gmail.com](mailto:guillermovasbendev@gmail.com) o por [LinkedIn](https://www.linkedin.com/in/guillermovasbendev/). El resto de mi código está en [GitHub](https://github.com/guillermoSoftwareEngineer).
