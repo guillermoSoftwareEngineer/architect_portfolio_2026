@@ -231,7 +231,7 @@ export default function Projects() {
           </article>
 
           {/* Oculta en el sitio publicado hasta que exista el video (ver next.config.ts) */}
-          {process.env.CALCULADORA_VISIBLE === "true" && <CalculadoraCard />}
+          <CalculadoraCard />
 
           {/* Proyectos futuros ocultos temporalmente hasta contar con evidencia visible
           <article className="p-card">

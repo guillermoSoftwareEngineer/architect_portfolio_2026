@@ -6,8 +6,16 @@ const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
 // next.config.ts lo pone en "true" cuando existe public/videos/calculadora-demo.mp4.
 const hasVideo = process.env.CALCULADORA_VIDEO === "true";
 
-// Portada del espacio del video.
+// Portada del video y versión sin movimiento de la demostración.
 const CAPTURA = `${basePath}/images/calculadora-resultado.png`;
+
+// Ocupa el espacio del video hasta que exista.
+const DEMO = {
+  src: `${basePath}/images/calculadora-demo.webp`,
+  alt: "Demostración de la calculadora: un cálculo trifásico, una búsqueda por datos y una lámina de fórmulas con la lupa",
+  width: 960,
+  height: 600,
+};
 
 const FORMULAS = {
   src: `${basePath}/images/formulas-electricas-1.svg`,
@@ -38,8 +46,9 @@ export default function CalculadoraCard() {
           <div className="media-box">
             <div className="media-label">
               <span className="media-dot" />
-              <i className={hasVideo ? "fas fa-play" : "fas fa-video"} style={{ fontSize: "0.55rem", color: "inherit" }} />
-              <span>{hasVideo ? "Video demo" : "Video demo · próximamente"}</span>
+              <i className={hasVideo ? "fas fa-play" : "fas fa-film"} style={{ fontSize: "0.55rem", color: "inherit" }} />
+              <span>{hasVideo ? "Video demo" : "Demostración"}</span>
+              {!hasVideo && <span className="zoom-hint">— Clic para ampliar</span>}
             </div>
             {hasVideo ? (
               <video controls preload="metadata" poster={CAPTURA}>
@@ -47,8 +56,23 @@ export default function CalculadoraCard() {
                 Tu navegador no soporta video HTML5.
               </video>
             ) : (
-              // Portada provisional: muestra la parte de los datos.
-              <img src={CAPTURA} alt="Pantalla de la calculadora donde se escriben los datos" loading="lazy" style={{ objectPosition: "center 25%" }} />
+              <MermaidChart
+                image={DEMO}
+                title="Demostración de la calculadora"
+                preview={(abrir) => (
+                  <button
+                    type="button"
+                    onClick={abrir}
+                    aria-label="Ampliar la demostración de la calculadora"
+                    style={{ display: "block", width: "100%", padding: 0, border: 0, background: "none" }}
+                  >
+                    <picture>
+                      <source media="(prefers-reduced-motion: reduce)" srcSet={CAPTURA} />
+                      <img src={DEMO.src} alt={DEMO.alt} loading="lazy" className="zoomable-img" style={{ display: "block" }} />
+                    </picture>
+                  </button>
+                )}
+              />
             )}
           </div>
 
