@@ -48,7 +48,7 @@ export default function CalculadoraCard() {
               <span className="media-dot" />
               <i className={hasVideo ? "fas fa-play" : "fas fa-film"} style={{ fontSize: "0.55rem", color: "inherit" }} />
               <span>{hasVideo ? "Video demo" : "Demostración"}</span>
-              {!hasVideo && <span className="zoom-hint">— Clic para ampliar</span>}
+              {!hasVideo && <span className="zoom-hint">Clic para ampliar</span>}
             </div>
             {hasVideo ? (
               <video controls preload="metadata" poster={CAPTURA}>
@@ -81,7 +81,7 @@ export default function CalculadoraCard() {
               <span className="media-dot blue" />
               <i className="fas fa-image" style={{ fontSize: "0.65rem", color: "inherit" }} />
               <span>FÓRMULAS</span>
-              <span className="zoom-hint">— Clic para ampliar con lupa</span>
+              <span className="zoom-hint">Clic para ampliar con lupa</span>
             </div>
             <MermaidChart
               image={FORMULAS}

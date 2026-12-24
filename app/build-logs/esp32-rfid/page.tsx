@@ -226,7 +226,7 @@ export default function ESP32BuildLog() {
                 <strong>El Problema:</strong> Si el dispositivo consulta la nube para cada acceso, depende de la red y responde más lento.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra «SIN CONEXION», hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes; la v2, en desarrollo, incluye una cola en memoria para reducir esa pérdida.
+                <strong>La Solución:</strong> La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra &quot;SIN CONEXION&quot;, hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes; la v2, en desarrollo, incluye una cola en memoria para reducir esa pérdida.
               </p>
             </div>
 
@@ -241,7 +241,7 @@ export default function ESP32BuildLog() {
                 <strong>La Solución:</strong> Apps Script guarda los datos al recibir el POST y luego responde con una redirección 302. Con <code>HTTPC_STRICT_FOLLOW_REDIRECTS</code>, el ESP32 sigue esa redirección con un GET y puede leer la respuesta final. En el backend, un <code>try/catch</code> guarda cualquier excepción en la hoja Logs. La v1 no reintenta envíos fallidos: si un POST falla, el evento se pierde y solo queda el código de respuesta en el monitor serial.
               </p>
               <TerminalBlock 
-                title="firmware/esp32-rfid/esp32-rfid.ino — Seguir la redirección de Apps Script"
+                title="Seguir la redirección de Apps Script (firmware/esp32-rfid/esp32-rfid.ino)"
                 code="http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);"
               />
               <p style={{ color: "var(--dim)", fontSize: "var(--t-small)", margin: "0.5rem 0 0" }}>
@@ -260,7 +260,7 @@ export default function ESP32BuildLog() {
                 <strong>La Solución:</strong> El ESP32 envía una señal de vida cada 30 segundos y mide ese intervalo con <code>millis()</code>, así sigue leyendo tarjetas entre una señal y la siguiente. Si pasan 2 minutos sin recibir datos, el panel marca el equipo como Offline.
               </p>
               <TerminalBlock 
-                title="firmware/esp32-rfid/esp32-rfid.ino — Señal de vida cada 30 segundos"
+                title="Señal de vida cada 30 segundos (firmware/esp32-rfid/esp32-rfid.ino)"
                 code={`if (millis() - ultimoHeartbeat > INTERVALO_HEARTBEAT) {
   enviarHeartbeat();
   ultimoHeartbeat = millis();

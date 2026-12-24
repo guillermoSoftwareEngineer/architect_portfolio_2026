@@ -927,6 +927,7 @@ h2.sec-title {
 }
 
 .zoom-hint {
+  margin-left: .6rem;
   font-size: .625rem;
   color: var(--dim);
   text-transform: none;

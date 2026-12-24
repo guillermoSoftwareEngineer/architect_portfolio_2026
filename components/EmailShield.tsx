@@ -29,7 +29,7 @@ export default function EmailShield() {
       <button
         onClick={handleCopy}
         title={copied ? "¡Copiado!" : "Clic para copiar email"}
-        aria-label="Email de contacto — clic para copiar al portapapeles"
+        aria-label="Email de contacto: clic para copiar al portapapeles"
         className="group cursor-pointer border-0 bg-transparent p-0 w-full"
       >
         <div className="relative flex items-center justify-center gap-0 font-mono text-sm tracking-tight select-none pointer-events-none bg-white/5 border border-dashed border-white/15 group-hover:border-blue-500/40 rounded-lg px-4 py-3 transition-all duration-200 group-hover:bg-blue-500/5">

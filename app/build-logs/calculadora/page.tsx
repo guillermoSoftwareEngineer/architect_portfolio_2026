@@ -239,7 +239,7 @@ export default function CalculadoraBuildLog() {
                 <strong>La Solución:</strong> Revisé las fórmulas con ayuda de IA y corregí las que estaban mal. Por ejemplo, al calcular la corriente a partir de los kVA faltaba convertir las unidades.
               </p>
               <TerminalBlock
-                title="src/app/calculadora/ac-general.ts — Corriente a partir de kVA"
+                title="Corriente a partir de kVA (src/app/calculadora/ac-general.ts)"
                 code={`// Antes: con kVA, el resultado quedaba en kiloamperios
 I = kVA / (1.73 * V)
 

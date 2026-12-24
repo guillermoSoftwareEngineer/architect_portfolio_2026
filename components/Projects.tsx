@@ -151,7 +151,7 @@ export default function Projects() {
                     <span className="media-dot blue" />
                     <i className="fas fa-table-cells-large" style={{ fontSize: "0.65rem", color: "inherit" }} />
                     <span>ARQUITECTURA DEL SISTEMA</span>
-                    <span className="zoom-hint">— Ampliar con lupa</span>
+                    <span className="zoom-hint">Ampliar con lupa</span>
                   </div>
                   <MermaidChart
                     image={ARQUITECTURA}
