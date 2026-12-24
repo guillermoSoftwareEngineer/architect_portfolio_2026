@@ -28,10 +28,10 @@ const TerminalBlock = ({ title, code, highlight = false }: { title: string; code
       borderBottom: "1px solid var(--border)",
       background: "rgba(15,23,42,.75)"
     }}>
-      <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#ef4444" }} />
-      <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#f59e0b" }} />
-      <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#10b981" }} />
-      <span style={{ marginLeft: "0.5rem", fontSize: "0.75rem", color: "var(--dim)", letterSpacing: "0.08em" }}>{title}</span>
+      <div style={{ width: 8, height: 8, flexShrink: 0, borderRadius: "50%", background: "#ef4444" }} />
+      <div style={{ width: 8, height: 8, flexShrink: 0, borderRadius: "50%", background: "#f59e0b" }} />
+      <div style={{ width: 8, height: 8, flexShrink: 0, borderRadius: "50%", background: "#10b981" }} />
+      <span style={{ minWidth: 0, overflowWrap: "anywhere", marginLeft: "0.5rem", fontSize: "0.75rem", color: "var(--dim)", letterSpacing: "0.08em" }}>{title}</span>
     </div>
     <div style={{ padding: "1.25rem", overflowX: "auto" }}>
       <pre style={{ margin: 0, color: highlight ? "var(--accent-soft)" : "var(--muted)", lineHeight: 1.6 }}>
