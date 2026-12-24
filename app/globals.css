@@ -1145,6 +1145,8 @@ h2.sec-title {
 
 .bitacora .about-block p a,
 .bitacora .num-list a,
+.bitacora-enlaces a,
+.tutoriales a,
 .bitacora .tabla a {
   color: var(--accent-soft);
   text-underline-offset: 2px;
@@ -1391,6 +1393,7 @@ h2.sec-title {
 
 .bitacora-autor p { font-family: var(--font-mono); font-size: var(--t-small); }
 .bitacora-autor small { color: var(--muted); font-size: var(--t-tag); }
+.bitacora-enlaces { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.25rem; }
 
 @media(max-width: 768px) {
   .wrap.bitacora { padding-top: 7rem; }

@@ -123,6 +123,11 @@ export function Autor() {
     <div className="bitacora-autor">
       <p>Autor: Guillermo Vásquez</p>
       <small>Ingeniero de Software</small>
+      <p className="bitacora-enlaces">
+        <Interno href="/#about">Conoce mi perfil</Interno>
+        <Interno href="/#projects">Ver mis proyectos</Interno>
+        <Interno href="/build-logs/esp32-rfid">Bitácora: control de acceso RFID con ESP32</Interno>
+      </p>
     </div>
   );
 }
