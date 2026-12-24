@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import CalculadoraCard from "./CalculadoraCard";
+import DiagnosticoCard from "./DiagnosticoCard";
 import MermaidChart from "./MermaidChart";
 
 const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
@@ -232,6 +233,8 @@ export default function Projects() {
 
           {/* Oculta en el sitio publicado hasta que exista el video (ver next.config.ts) */}
           <CalculadoraCard />
+
+          <DiagnosticoCard />
 
           {/* Proyectos futuros ocultos temporalmente hasta contar con evidencia visible
           <article className="p-card">

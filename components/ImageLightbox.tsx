@@ -1,173 +1,214 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { createPortal } from "react-dom";
-import Image from "next/image";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+const BARRA = 60;      // alto (px) de la barra de botones; coincide con .visor-barra
+const MARGEN = 12;     // aire alrededor de la imagen ampliada
+const PASO = 1.5;      // cuánto acerca o aleja cada pulsación
+const DESPLAZAR = 80;  // px que avanza cada flecha del teclado
+const ARRASTRE = 4;    // px que debe moverse el cursor para contar como arrastre y no como clic
 
 interface ImageLightboxProps {
   src: string;
   alt: string;
   width: number;
   height: number;
-  className?: string;
 }
 
-// Componente del overlay — se renderiza via Portal directo a document.body
-function LightboxOverlay({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={alt}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 99999,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "rgba(8, 8, 8, 0.96)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        padding: "48px 24px 24px",
-        animation: "lightbox-fade-in 0.2s ease-out",
-      }}
-      onClick={onClose}
-    >
-      {/* Botón de cerrar */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onClose(); }}
-        aria-label="Cerrar imagen"
-        style={{
-          position: "absolute",
-          top: "16px",
-          right: "16px",
-          padding: "10px",
-          borderRadius: "50%",
-          background: "rgba(255,255,255,0.1)",
-          border: "1px solid rgba(255,255,255,0.15)",
-          color: "white",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          transition: "background 0.2s",
-          lineHeight: 0,
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(239, 68, 68, 0.8)")}
-        onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.1)")}
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-
-      {/* Imagen */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          maxWidth: "95vw",
-          maxHeight: "90vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          animation: "lightbox-scale-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
-        }}
-      >
-        <img
-          src={src.startsWith("http") ? src : (process.env.__NEXT_ROUTER_BASEPATH || "") + src}
-          alt={alt}
-          style={{
-            maxWidth: "95vw",
-            maxHeight: "90vh",
-            objectFit: "contain",
-            borderRadius: "8px",
-            boxShadow: "0 25px 60px rgba(0,0,0,0.7)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            display: "block",
-          }}
-        />
-      </div>
-
-      {/* Hint de teclado */}
-      <p style={{ position: "absolute", bottom: "16px", left: "50%", transform: "translateX(-50%)", color: "rgba(255,255,255,0.3)", fontSize: "12px", fontFamily: "monospace", whiteSpace: "nowrap" }}>
-        ESC o clic fuera para cerrar
-      </p>
-
-      <style>{`
-        @keyframes lightbox-fade-in {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-        @keyframes lightbox-scale-in {
-          from { opacity: 0; transform: scale(0.93); }
-          to   { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
-    </div>,
-    document.body
-  );
+/** Ancho al que la imagen cabe completa en la ventana, sin pasar de su tamaño real. */
+function anchoInicial(width: number, height: number) {
+  const maxW = document.documentElement.clientWidth - 2 * MARGEN;
+  const maxH = window.innerHeight - BARRA - 2 * MARGEN;
+  return Math.max(1, Math.min(width, maxW, maxH * (width / height)));
 }
 
-export default function ImageLightbox({ src, alt, width, height, className }: ImageLightboxProps) {
-  const [isOpen, setIsOpen] = useState(false);
+/** Imagen que se amplía en una ventana: permite acercar, desplazarse y usarla con teclado. */
+export default function ImageLightbox({ src, alt, width, height }: ImageLightboxProps) {
+  const [abierta, setAbierta] = useState(false);
+  const [base, setBase] = useState(width); // ancho con zoom 1
+  const [zoom, setZoom] = useState(1);
 
-  const open = useCallback(() => {
-    setIsOpen(true);
-    // Compensamos el scrollbar para evitar layout shift
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    document.documentElement.style.overflow = "hidden";
-    document.documentElement.style.paddingRight = `${scrollbarWidth}px`;
-  }, []);
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const caja = useRef<HTMLDivElement>(null);
+  const imagen = useRef<HTMLImageElement>(null);
+  const cerrarBtn = useRef<HTMLButtonElement>(null);
+  // Punto que debe quedarse quieto al cambiar el zoom: posición en pantalla y fracción de la imagen.
+  const ancla = useRef<{ x: number; y: number; fx: number; fy: number } | null>(null);
+  // Distancia entre los dedos y zoom al empezar el pellizco; en un ref, porque debe sobrevivir a cada render.
+  const pellizco = useRef<{ distancia: number; zoom: number } | null>(null);
+  const arrastre = useRef({ activo: false, movido: false, x: 0, y: 0, left: 0, top: 0 });
 
-  const close = useCallback(() => {
-    setIsOpen(false);
-    document.documentElement.style.overflow = "";
-    document.documentElement.style.paddingRight = "";
-  }, []);
+  // Siempre se puede llegar, como mínimo, al doble del tamaño real.
+  const zoomMax = Math.max(3, (2 * width) / base);
+
+  const cambiarZoom = (nuevo: number, x?: number, y?: number) => {
+    const c = caja.current?.getBoundingClientRect();
+    const i = imagen.current?.getBoundingClientRect();
+    if (!c || !i) return;
+    const px = x ?? c.left + c.width / 2;
+    const py = y ?? c.top + c.height / 2;
+    ancla.current = { x: px, y: py, fx: (px - i.left) / i.width, fy: (py - i.top) / i.height };
+    setZoom(Math.min(zoomMax, Math.max(1, nuevo)));
+  };
+
+  const abrir = () => {
+    setBase(anchoInicial(width, height));
+    setZoom(1);
+    setAbierta(true);
+  };
+
+  // close() y no solo setAbierta(false): así el navegador devuelve el foco a la miniatura.
+  const cerrar = () => dialogo.current?.close();
 
   useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [isOpen, close]);
+    if (!abierta) return;
+    const d = dialogo.current;
+    if (d && !d.open) d.showModal();
+    cerrarBtn.current?.focus();
+    const alRedimensionar = () => {
+      setBase(anchoInicial(width, height));
+      setZoom(1);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("resize", alRedimensionar);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("resize", alRedimensionar);
+    };
+  }, [abierta, width, height]);
+
+  // Tras cambiar el tamaño, se corrige el scroll para mantener el punto de interés en su sitio.
+  useLayoutEffect(() => {
+    const a = ancla.current;
+    const c = caja.current;
+    const i = imagen.current?.getBoundingClientRect();
+    ancla.current = null;
+    if (!a || !c || !i) return;
+    c.scrollLeft += i.left + a.fx * i.width - a.x;
+    c.scrollTop += i.top + a.fy * i.height - a.y;
+  }, [zoom]);
+
+  // Pellizco y Ctrl + rueda: React registra estos eventos como pasivos y no dejaría cancelarlos.
+  useEffect(() => {
+    const c = caja.current;
+    if (!abierta || !c) return;
+    const medir = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+    const alTocar = (e: TouchEvent) => {
+      pellizco.current = e.touches.length === 2 ? { distancia: medir(e.touches), zoom } : null;
+    };
+    const alMover = (e: TouchEvent) => {
+      const inicio = pellizco.current;
+      if (e.touches.length !== 2 || !inicio) return;
+      e.preventDefault();
+      cambiarZoom(
+        (inicio.zoom * medir(e.touches)) / inicio.distancia,
+        (e.touches[0].clientX + e.touches[1].clientX) / 2,
+        (e.touches[0].clientY + e.touches[1].clientY) / 2,
+      );
+    };
+    const alRodar = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      cambiarZoom(zoom * Math.exp(-e.deltaY / 200), e.clientX, e.clientY);
+    };
+
+    c.addEventListener("touchstart", alTocar, { passive: true });
+    c.addEventListener("touchmove", alMover, { passive: false });
+    c.addEventListener("wheel", alRodar, { passive: false });
+    return () => {
+      c.removeEventListener("touchstart", alTocar);
+      c.removeEventListener("touchmove", alMover);
+      c.removeEventListener("wheel", alRodar);
+    };
+  });
+
+  const alPulsarTecla = (e: React.KeyboardEvent) => {
+    const flechas: Record<string, [number, number]> = {
+      ArrowLeft: [-DESPLAZAR, 0],
+      ArrowRight: [DESPLAZAR, 0],
+      ArrowUp: [0, -DESPLAZAR],
+      ArrowDown: [0, DESPLAZAR],
+    };
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "+" || e.key === "=") cambiarZoom(zoom * PASO);
+    else if (e.key === "-") cambiarZoom(zoom / PASO);
+    else if (e.key === "0") cambiarZoom(1);
+    else if (flechas[e.key]) caja.current?.scrollBy(...flechas[e.key]);
+    else return;
+    e.preventDefault();
+  };
+
+  // Cierra al pulsar fuera de la imagen, salvo en un botón o al terminar de arrastrar.
+  const alPulsar = (e: React.MouseEvent) => {
+    const movido = arrastre.current.movido;
+    arrastre.current.movido = false;
+    if (movido || (e.target as HTMLElement).closest("button")) return;
+    const i = imagen.current?.getBoundingClientRect();
+    const c = caja.current?.getBoundingClientRect();
+    if (!i || !c) return;
+    const dentro =
+      e.clientX >= i.left && e.clientX <= i.right &&
+      e.clientY >= Math.max(i.top, c.top) && e.clientY <= i.bottom;
+    if (!dentro) cerrar();
+  };
 
   return (
     <>
-      {/* Imagen base clickeable */}
-      <div
-        className={`cursor-zoom-in relative overflow-hidden group ${className ?? ""}`}
-        onClick={open}
-        role="button"
-        tabIndex={0}
-        aria-label={`Expandir imagen: ${alt}`}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") open(); }}
-      >
-        <Image
-          src={src.startsWith("http") ? src : (process.env.__NEXT_ROUTER_BASEPATH || "") + src}
-          alt={alt}
-          width={width}
-          height={height}
-          className="w-full h-auto opacity-90 group-hover:opacity-100 transition-opacity duration-200"
-        />
-        {/* Overlay de lupa */}
-        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none">
-          <div className="bg-black/70 p-3 rounded-full backdrop-blur-sm ring-1 ring-white/20">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              <line x1="11" y1="8" x2="11" y2="14" />
-              <line x1="8" y1="11" x2="14" y2="11" />
-            </svg>
-          </div>
-        </div>
-      </div>
+      <button type="button" className="captura-btn" onClick={abrir} aria-label={`Ampliar imagen: ${alt}`}>
+        <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+        <span className="captura-lupa" aria-hidden="true">
+          <i className="fas fa-magnifying-glass-plus" /> Ampliar
+        </span>
+      </button>
 
-      {/* Portal — renderizado fuera del árbol, sin layout shift */}
-      {isOpen && (
-        <LightboxOverlay src={src} alt={alt} onClose={close} />
+      {abierta && (
+        <dialog
+          ref={dialogo}
+          className="visor"
+          aria-label={`Imagen ampliada: ${alt}`}
+          onClose={() => setAbierta(false)}
+          onKeyDown={alPulsarTecla}
+          onClick={alPulsar}
+        >
+          <div className="visor-barra">
+            <span className="visor-ayuda visor-ayuda-cursor">Teclas + y - para el zoom, flechas o arrastre para moverse, Esc para cerrar</span>
+            <span className="visor-ayuda visor-ayuda-tactil">Pellizca para acercar</span>
+            <span className="visor-nivel" aria-live="polite">{Math.round((base * zoom * 100) / width)} %</span>
+            <button type="button" onClick={() => cambiarZoom(zoom / PASO)} aria-label="Alejar">
+              <i className="fas fa-minus" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => cambiarZoom(zoom * PASO)} aria-label="Acercar">
+              <i className="fas fa-plus" aria-hidden="true" />
+            </button>
+            <button type="button" ref={cerrarBtn} onClick={cerrar} aria-label="Cerrar imagen">
+              <i className="fas fa-xmark" aria-hidden="true" />
+            </button>
+          </div>
+          <div
+            ref={caja}
+            className="visor-lienzo"
+            onDoubleClick={(e) => cambiarZoom(zoom > 1 ? 1 : Math.max(2, width / base), e.clientX, e.clientY)}
+            onPointerDown={(e) => {
+              if (e.pointerType !== "mouse" || e.button !== 0) return;
+              const c = e.currentTarget;
+              arrastre.current = { activo: true, movido: false, x: e.clientX, y: e.clientY, left: c.scrollLeft, top: c.scrollTop };
+            }}
+            onPointerMove={(e) => {
+              const a = arrastre.current;
+              if (!a.activo) return;
+              const dx = e.clientX - a.x;
+              const dy = e.clientY - a.y;
+              if (Math.hypot(dx, dy) > ARRASTRE) a.movido = true;
+              e.currentTarget.scrollLeft = a.left - dx;
+              e.currentTarget.scrollTop = a.top - dy;
+            }}
+            onPointerUp={() => { arrastre.current.activo = false; }}
+            onPointerLeave={() => { arrastre.current.activo = false; }}
+          >
+            <img ref={imagen} src={src} alt={alt} width={width} height={height} draggable={false} style={{ width: base * zoom }} />
+          </div>
+        </dialog>
       )}
     </>
   );
