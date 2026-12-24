@@ -3,9 +3,9 @@ import { absoluteUrl, pageMetadata, SITE_URL } from "@/lib/site";
 
 const PATH = "/build-logs/esp32-diagnostico";
 const GUIA = "/build-logs/esp32-guia-esp-idf";
-const TITULO = "Del error al Hello World: diagnóstico de un ESP32";
+const TITULO = "Error No serial data received en ESP32: cómo lo resolví en Windows";
 const DESCRIPCION =
-  "Cómo diagnostiqué un ESP32 que Windows no reconocía y que falló siete veces con \"No serial data received\": qué probé, qué funcionó y qué no puedo afirmar.";
+  "Tutorial para un ESP32 que Windows no reconoce o que falla al cargar con \"No serial data received\": qué revisar, en qué orden y qué funcionó en mi caso.";
 
 export const metadata = pageMetadata({ path: PATH, title: TITULO, description: DESCRIPCION, type: "article" });
 
@@ -22,10 +22,10 @@ const jsonLd = {
 export default function DiagnosticoEsp32() {
   return (
     <Bitacora
-      etiqueta="Caso de diagnóstico"
+      etiqueta="Tutorial"
       tema="ESP-IDF & ESP32"
       titulo={TITULO}
-      entrada="El programa compilaba, pero no llegaba a la placa. Aquí cuento cómo encontré dónde se cortaba la comunicación y qué hice para resolverlo."
+      entrada="El programa compilaba, pero no llegaba a la placa. Estos son los pasos que seguí para encontrar dónde se cortaba la comunicación, por si te ocurre lo mismo."
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 

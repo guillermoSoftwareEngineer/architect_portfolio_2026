@@ -2,6 +2,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MermaidChart from "@/components/MermaidChart";
+import { Interno } from "@/components/Bitacora";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -362,6 +363,19 @@ export default function ESP32BuildLog() {
                 </a>
               </div>
             </div>
+          </section>
+
+          <section className="about-block" id="tutoriales">
+            <h2 style={{ fontSize: "var(--t-h2)", fontFamily: "var(--font-display)", fontWeight: 600, marginBottom: "1.25rem", color: "var(--text)" }}>
+              <span className="tt-w">Tutoriales</span> <span className="tt-b">relacionados</span>
+            </h2>
+            <p style={{ color: "var(--muted)", marginBottom: "1.25rem", lineHeight: 1.6 }}>
+              Dos tutoriales aparte sobre el ESP32, con los pasos y las capturas. No forman parte del firmware de este proyecto.
+            </p>
+            <ol className="num-list tutoriales">
+              <li><Interno href="/build-logs/esp32-diagnostico">Cómo resolví &quot;No serial data received&quot; en Windows</Interno></li>
+              <li><Interno href="/build-logs/esp32-guia-esp-idf">Instalar ESP-IDF en VS Code y probar un ESP32</Interno></li>
+            </ol>
           </section>
 
         </div>

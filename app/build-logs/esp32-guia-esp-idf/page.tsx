@@ -87,7 +87,7 @@ export default function GuiaEspIdf() {
 
       <Seccion id="esp-idf" blanco="02 Instalar" azul="ESP-IDF">
         <p>
-          La extensión no incluye el framework: son dos instalaciones distintas. Abrí la paleta de comandos y ejecuté &quot;ESP-IDF: Open ESP-IDF Installation Manager&quot;.
+          La extensión no incluye el framework: son dos instalaciones distintas. Abrí la paleta de comandos con <code>Ctrl + Shift + P</code> (también sirve <code>F1</code>) y ejecuté &quot;ESP-IDF: Open ESP-IDF Installation Manager&quot;.
         </p>
         <Captura id="s03-1-comando-instalador" />
         <p>
@@ -139,7 +139,7 @@ export default function GuiaEspIdf() {
 
       <Seccion id="vincular" blanco="04 Vincular" azul="con VS Code">
         <p>
-          Falta indicarle a la extensión qué versión debe usar. En la paleta de comandos ejecuté &quot;ESP-IDF: Select Current ESP-IDF Version&quot;.
+          Falta indicarle a la extensión qué versión debe usar. En la paleta de comandos (<code>Ctrl + Shift + P</code>) ejecuté &quot;ESP-IDF: Select Current ESP-IDF Version&quot;.
         </p>
         <Captura id="s05-1-select-version" />
         <p>
@@ -279,7 +279,7 @@ export default function GuiaEspIdf() {
         />
       </Seccion>
 
-      <Serie anterior={[CASO, "Del error al Hello World: diagnóstico de un ESP32"]} />
+      <Serie anterior={[CASO, "Error No serial data received en ESP32: cómo lo resolví en Windows"]} />
       <Autor />
     </Bitacora>
   );

@@ -20,6 +20,8 @@ interface MermaidChartProps {
   image?: { src: string; alt: string; width: number; height: number };
   /** Vista previa propia (por ejemplo, la de una tarjeta); recibe la función que abre la ventana. */
   preview?: (abrir: () => void) => ReactNode;
+  /** En false la ventana solo muestra la imagen ampliada, sin lupa ni avisos sobre ella. */
+  lupa?: boolean;
   caption?: string;
   title?: string;
 }
@@ -33,7 +35,7 @@ interface LensState {
   bottom: number;
 }
 
-export default function MermaidChart({ chart, image, preview, caption, title = "Arquitectura ESP32-RFID v1.0" }: MermaidChartProps) {
+export default function MermaidChart({ chart, image, preview, lupa = true, caption, title = "Arquitectura ESP32-RFID v1.0" }: MermaidChartProps) {
   const [svgContent, setSvgContent] = useState<string>("");
   const [error, setError]           = useState<string>("");
   const [loading, setLoading]       = useState(true);
@@ -42,7 +44,7 @@ export default function MermaidChart({ chart, image, preview, caption, title = "
   const [showLens, setShowLens]     = useState(false);
   const [ancho, setAncho] = useState(0); // ancho del dibujo en el visor, para que quepa completo
   const [lens, setLens] = useState<LensState>({ viewX: 0, viewY: 0, contentX: 0, contentY: 0, right: 0, bottom: 0 });
-  const [lupaActiva, setLupaActiva] = useState(true);  // solo se puede apagar en las imágenes
+  const [lupaActiva, setLupaActiva] = useState(lupa);  // solo se puede apagar en las imágenes
   const [tactil, setTactil]         = useState(false); // se usa con el dedo, no con cursor
   const [enScroll, setEnScroll]     = useState(false); // el cursor está sobre una barra de scroll
 
@@ -197,7 +199,7 @@ export default function MermaidChart({ chart, image, preview, caption, title = "
             }}
           >
             {/* Con el dedo, la lupa se queda al soltarla: hay que poder quitarla para ver el dibujo completo. */}
-            {(image || tactil) && (
+            {lupa && (image || tactil) && (
               <button onClick={alternarLupa} style={lupaBtnStyle}>
                 <LupaIcon size={13} />
                 {lupaActiva ? "Quitar lupa" : "Usar lupa"}
@@ -307,14 +309,18 @@ export default function MermaidChart({ chart, image, preview, caption, title = "
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 6, color: "#94a3b8", fontFamily: "monospace", fontSize: "0.75rem" }}>
-              <LupaIcon size={12} />
-              {!lupaActiva ? "Lupa desactivada" : tactil ? "Toca y arrastra para usar la lupa" : "Mueve el cursor sobre el diagrama para usar la lupa"}
-              <span style={{ color: "#475569", margin: "0 4px" }}>·</span>
+              {lupa && (
+                <>
+                  <LupaIcon size={12} />
+                  {!lupaActiva ? "Lupa desactivada" : tactil ? "Toca y arrastra para usar la lupa" : "Mueve el cursor sobre el diagrama para usar la lupa"}
+                  <span style={{ color: "#475569", margin: "0 4px" }}>·</span>
+                </>
+              )}
               <kbd style={kbdStyle}>ESC</kbd>
               <span style={{ color: "#475569" }}>cierra</span>
             </div>
             <span style={{ color: "#334155", fontFamily: "monospace", fontSize: "0.68rem" }}>
-              {title} | Lupa ×{zoom}
+              {title}{lupa && ` | Lupa ×${zoom}`}
             </span>
           </div>
         </div>

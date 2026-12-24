@@ -58,6 +58,7 @@ export default function CalculadoraCard() {
             ) : (
               <MermaidChart
                 image={DEMO}
+                lupa={false}
                 title="Demostración de la calculadora"
                 preview={(abrir) => (
                   <button
