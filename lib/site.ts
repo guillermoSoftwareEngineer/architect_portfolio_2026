@@ -22,7 +22,7 @@ export const OG_IMAGE = {
   url: absoluteUrl("og-image.png"),
   width: 1200,
   height: 630,
-  alt: "Guillermo Vásquez — Ingeniero de Software",
+  alt: "Guillermo Vásquez, Ingeniero de Software",
 };
 
 /**

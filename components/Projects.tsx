@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import CalculadoraCard from "./CalculadoraCard";
+import DiagnosticoCard from "./DiagnosticoCard";
 import MermaidChart from "./MermaidChart";
 
 const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
@@ -150,7 +151,7 @@ export default function Projects() {
                     <span className="media-dot blue" />
                     <i className="fas fa-table-cells-large" style={{ fontSize: "0.65rem", color: "inherit" }} />
                     <span>ARQUITECTURA DEL SISTEMA</span>
-                    <span className="zoom-hint">— Ampliar con lupa</span>
+                    <span className="zoom-hint">Ampliar con lupa</span>
                   </div>
                   <MermaidChart
                     image={ARQUITECTURA}
@@ -232,6 +233,8 @@ export default function Projects() {
 
           {/* Oculta en el sitio publicado hasta que exista el video (ver next.config.ts) */}
           <CalculadoraCard />
+
+          <DiagnosticoCard />
 
           {/* Proyectos futuros ocultos temporalmente hasta contar con evidencia visible
           <article className="p-card">

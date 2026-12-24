@@ -145,7 +145,7 @@ export default function Home() {
             <div className="journey-content-col">
               {/* FASE 1 — ARDUINO a la izquierda / Tarjeta a la derecha */}
               <article className="j-card j-stage-card right">
-                <div className="j-num">FASE 01 — ORIGEN: VALIDACIÓN Y SISTEMAS CRÍTICOS</div>
+                <div className="j-num">FASE 01. ORIGEN: VALIDACIÓN Y SISTEMAS CRÍTICOS</div>
                 <h2>
                   <span className="tt-w">Validación y</span> <span className="tt-b">Sistemas Críticos</span>
                 </h2>
@@ -169,7 +169,7 @@ export default function Home() {
 
               {/* FASE 2 — MÓDULO OLED a la derecha / Tarjeta a la izquierda */}
               <article className="j-card j-stage-card left">
-                <div className="j-num">FASE 02 — TRANSFORMACIÓN: ARQUITECTURA ITERATIVA</div>
+                <div className="j-num">FASE 02. TRANSFORMACIÓN: ARQUITECTURA ITERATIVA</div>
                 <h2>
                   <span className="tt-w">Arquitectura</span> <span className="tt-b">Iterativa y Pragmática</span>
                 </h2>
@@ -189,7 +189,7 @@ export default function Home() {
 
               {/* FASE 3 — DISPOSITIVO RFID a la izquierda / Tarjeta a la derecha */}
               <article className="j-card j-stage-card right device">
-                <div className="j-num">FASE 03 — MISIÓN: DECISIÓN BASADA EN DATOS</div>
+                <div className="j-num">FASE 03. MISIÓN: DECISIÓN BASADA EN DATOS</div>
                 <h2>
                   <span className="tt-w">Hacia la Decisión</span> <span className="tt-b">Basada en Datos</span>
                 </h2>
