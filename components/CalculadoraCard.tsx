@@ -29,15 +29,15 @@ export default function CalculadoraCard() {
     <article className="p-card">
       <div className="p-head">
         <div>
-          <span className="p-ver">v1 · Demo pública</span>
-          <h3>Calculadora eléctrica en Angular</h3>
+          <span className="p-ver">v2.0 PUBLICADA</span>
+          <h3>Calculadora de Sistemas Eléctricos</h3>
         </div>
         <div className="tags">
           <span>Angular</span>
           <span>TypeScript</span>
-          <span>HTML</span>
-          <span>CSS</span>
-          <span>GitHub Pages</span>
+          <span>KaTeX</span>
+          <span>Jasmine</span>
+          <span>Karma</span>
         </div>
       </div>
 
@@ -96,17 +96,17 @@ export default function CalculadoraCard() {
 
         <h4>01 El Desafío</h4>
         <p>
-          Los cálculos eléctricos de mi trabajo se hacían a mano y se repetían.
+          En mi trabajo calculaba la carga de UPS trifásicas para las pruebas de control de calidad. Ahí, confundir tensión de línea con tensión de fase, o potencia activa con aparente, lleva a probar el equipo con una carga equivocada.
         </p>
 
         <h4>02 El Enfoque</h4>
         <p>
-          Separé las fórmulas, en TypeScript puro, de la interfaz en Angular. El usuario elige el sistema y la variable, ingresa los datos y ve la fórmula aplicada junto al resultado.
+          Separé las fórmulas, en TypeScript puro, de la interfaz en Angular. Se puede elegir una ecuación, o usar &quot;Buscar por datos&quot; para ver todo lo que se obtiene con una sola fórmula a partir de los valores conocidos. Cada resultado muestra la fórmula aplicada, y cada módulo indica qué supone.
         </p>
 
         <h4>03 El Resultado Real</h4>
         <p>
-          Calcula sistemas monofásicos, trifásicos y análisis AC, convierte unidades y comparte cada cálculo con un enlace.
+          Reúne 169 fórmulas en cinco módulos, permite elegir las unidades y aplica el signo según el tipo de carga. En &quot;Buscar por datos&quot;, avisa cuando dos fórmulas dan valores que chocan. Entre sus 912 pruebas automáticas, unas comprueban cada fórmula con circuitos resueltos con la ley de Ohm y otras reproducen ejemplos publicados de Kuphaldt, Fiore y OpenStax.
         </p>
 
         <div className="p-links">

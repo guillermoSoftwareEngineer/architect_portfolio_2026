@@ -56,7 +56,7 @@ export default function DiagnosticoEsp32() {
       <Seccion id="diagnostico" blanco="El diagnóstico," azul="paso a paso">
         <h3 id="usb-desconocido">01 Windows no reconocía la placa</h3>
         <p>
-          <strong>El Problema:</strong> La placa encendía, pero el Administrador de dispositivos mostraba &quot;Dispositivo USB desconocido (Error de solicitud de descriptor de dispositivo)&quot; y ningún puerto nuevo.
+          <strong>El Problema:</strong>{" "}La placa encendía, pero el Administrador de dispositivos mostraba &quot;Dispositivo USB desconocido (Error de solicitud de descriptor de dispositivo)&quot; y ningún puerto nuevo.
         </p>
         <Captura id="s10-1-usb-desconocido" />
         <p>
@@ -70,7 +70,7 @@ export default function DiagnosticoEsp32() {
 
         <h3 id="no-serial-data-received">02 Había puerto, pero la carga fallaba</h3>
         <p>
-          <strong>El Problema:</strong> El proyecto compilaba sin errores, pero al cargarlo aparecía &quot;Flash task failed&quot;. La terminal daba el detalle:
+          <strong>El Problema:</strong>{" "}El proyecto compilaba sin errores, pero al cargarlo aparecía &quot;Flash task failed&quot;. La terminal daba el detalle:
         </p>
         <Terminal titulo="Terminal de ESP-IDF: error al cargar">{`Serial port COM5:
 Connecting......................................
@@ -95,7 +95,7 @@ ERROR: A fatal error occurred: Failed to connect to ESP32: No serial data receiv
         </p>
         <Captura id="s06-3-puerto-ch9102" />
         <p>
-          <strong>La Solución:</strong> Instalé el <Externo href="https://www.wch-ic.com/downloads/CH343SER_ZIP.html">controlador CH343SER</Externo> desde la página de WCH, el fabricante del chip, y reconecté la placa. El siguiente intento terminó en &quot;Flash Done&quot;.
+          <strong>La Solución:</strong> Instalé el <Externo href="https://www.wch-ic.com/downloads/CH343SER_ZIP.html">controlador CH343SER</Externo>{" "}desde la página de WCH, el fabricante del chip, y reconecté la placa. El siguiente intento terminó en &quot;Flash Done&quot;.
         </p>
         <Captura id="s10-5-flash-done" pie="Siete &quot;Flash task failed&quot; seguidos de &quot;Flash Done&quot;." />
       </Seccion>

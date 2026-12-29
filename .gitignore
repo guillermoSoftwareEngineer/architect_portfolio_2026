@@ -11,6 +11,7 @@ AGENTS.md
 CLAUDE.md
 CLAUDE.local.md
 INSTRUCCIONES_CLAUDE_CODE.md
+PENDIENTES.md
 *.db
 *.db-journal
 .DS_Store

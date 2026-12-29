@@ -109,8 +109,8 @@ export default function Projects() {
               <div className="tags">
                 <span>ESP32 (C++)</span>
                 <span>Google Apps Script</span>
-                <span>Google Sheets</span>
                 <span>Python (ReportLab)</span>
+                <span>Google Sheets</span>
                 <span>Wokwi</span>
               </div>
             </div>
@@ -177,9 +177,9 @@ export default function Projects() {
                 Un MVP funcional capaz de orquestar Control de Acceso y Heartbeats.
               </p>
 
-              <h4>04 Versión 2 · en desarrollo</h4>
+              <h4>04 Versión 2</h4>
               <p>
-                Estoy trabajando en una cola de eventos para conservar lecturas durante caídas de WiFi, tarjetas guardadas en la flash del ESP32, reconexión con espera exponencial y una capa de seguridad más sólida.
+                La versión 2 ya incluye una cola de eventos para caídas de WiFi, tarjetas guardadas en la flash del ESP32 y reconexión con espera exponencial. Lo siguiente es confirmar cada envío y reforzar la seguridad del backend.
               </p>
               
               <div className="p-links">
@@ -202,6 +202,13 @@ export default function Projects() {
                   Repositorio GitHub
                 </a>
                 <a
+                  className="p-btn logs"
+                  href={`${basePath}/build-logs/esp32-rfid`}
+                >
+                  <i className="fas fa-sitemap" />
+                  Build Logs &amp; Arquitectura
+                </a>
+                <a
                   className="p-btn sheets"
                   href="https://docs.google.com/spreadsheets/d/190eHDp5CDBticzez-2B9_Y_5XoW9VuMMkePLNthKp9c/edit?usp=sharing"
                   target="_blank"
@@ -219,18 +226,10 @@ export default function Projects() {
                   <i className="fas fa-microchip" />
                   Simulación Wokwi
                 </a>
-                <a
-                  className="p-btn logs"
-                  href={`${basePath}/build-logs/esp32-rfid`}
-                >
-                  <i className="fas fa-sitemap" />
-                  Build Logs &amp; Arquitectura
-                </a>
               </div>
             </div>
           </article>
 
-          {/* Oculta en el sitio publicado hasta que exista el video (ver next.config.ts) */}
           <CalculadoraCard />
 
 

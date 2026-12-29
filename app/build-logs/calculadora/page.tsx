@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MermaidChart from "@/components/MermaidChart";
+import { DIAGRAMA_CALCULADORA } from "@/lib/diagramas/calculadora";
 import { pageMetadata } from "@/lib/site";
 
 const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
@@ -10,7 +11,7 @@ const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
 export const metadata: Metadata = pageMetadata({
   path: "/build-logs/calculadora",
   title: "Bitácora: Calculadora de sistemas eléctricos",
-  description: "Bitácora técnica de la calculadora de sistemas eléctricos en Angular: origen, estructura, errores corregidos y versión 2.",
+  description: "Bitácora técnica de la calculadora de sistemas eléctricos en Angular: versión 2, fórmulas contrastadas con libros, errores corregidos y aprendizajes.",
 });
 
 const TerminalBlock = ({ title, code, highlight = false }: { title: string; code: string; highlight?: boolean }) => (
@@ -108,7 +109,7 @@ export default function CalculadoraBuildLog() {
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", marginBottom: "1.5rem" }}>
             <span className="badge" style={{ margin: 0 }}>
-              <i /> Bitácora v1.0
+              <i /> Bitácora v2.0
             </span>
             <span style={{
               fontFamily: "var(--font-mono)",
@@ -146,10 +147,13 @@ export default function CalculadoraBuildLog() {
               <span className="tt-w">El Origen:</span> <span className="tt-b">Una herramienta para mi trabajo</span>
             </h2>
             <p>
-              En mi trabajo calculaba la potencia aparente y la corriente de UPS trifásicas. Con esos datos definía el porcentaje de carga de las pruebas de control de calidad y revisaba el calibre de los conductores en las tablas del RETIE.
+              En mi trabajo calculaba la potencia aparente y la corriente de UPS trifásicas. Con esos datos definía el porcentaje de carga de las pruebas de control de calidad y revisaba el calibre de los conductores en las tablas de la NTC 2050, la norma que exige el RETIE.
             </p>
             <p>
               En ese tiempo también hacía un curso de Angular y quería construir algo que se usara de verdad. Había visto en internet una imagen circular con las ecuaciones eléctricas y pensé que automatizarlas sería útil para mi trabajo y para estudiantes, técnicos e ingenieros.
+            </p>
+            <p>
+              La primera versión resolvía mis cálculos más frecuentes. La segunda responde una pregunta más exigente: cómo saber que cada resultado es correcto.
             </p>
           </section>
 
@@ -159,31 +163,40 @@ export default function CalculadoraBuildLog() {
               <span className="tt-w">Estructura</span> <span className="tt-b">del Sistema</span>
             </h2>
             <p>
-              Todo el cálculo ocurre en el navegador: no hay backend ni se guarda un historial.
+              Todo el cálculo ocurre en el navegador: no hay backend ni se guarda un historial. Los cinco módulos reúnen 169 fórmulas y suponen valores eficaces, régimen sinusoidal y cargas pasivas.
+            </p>
+            <p>
+              Hay dos formas de calcular. En &quot;Elegir ecuación&quot; se avanza paso a paso: sistema, variable, ecuación y datos. En &quot;Buscar por datos&quot; se escriben los valores conocidos y aparece todo lo que se obtiene con una sola fórmula. Si dos fórmulas dan valores que no se explican con un error del 1 % en cada dato, la aplicación avisa cuáles chocan.
+            </p>
+            <p>
+              Cuando una raíz pierde el signo, como en Q = √(S² − P²), la calculadora pide el tipo de carga: Q es positiva si es inductiva y negativa si es capacitiva.
             </p>
 
             <MermaidChart
-              title="Arquitectura de la calculadora v1.0"
-              caption="Diagrama de flujo de datos renderizado dinámicamente. Representa la arquitectura actual de la v1.0."
+              title="Arquitectura de la calculadora v2.0"
+              caption="Diagrama de flujo de datos. Representa la arquitectura actual de la v2.0."
+              svg={DIAGRAMA_CALCULADORA}
               chart={`graph LR
   subgraph Interfaz ["CAPA DE INTERFAZ (Angular)"]
-    A[Elegir sistema, variable y ecuación] --> B(Escribir los datos)
+    A[Elegir ecuación]
+    B[Buscar por datos]
   end
 
   subgraph Calculo ["CAPA DE CÁLCULO (TypeScript)"]
-    B --> C{¿Datos correctos?}
-    C -->|Sí| D[Catálogo de fórmulas]
+    A --> C{¿Datos correctos?}
+    B --> C
+    C -->|Sí| D[Catálogo de 169 fórmulas]
     C -->|No| E[Mensaje para corregir]
   end
 
   subgraph Resultado ["CAPA DE RESULTADO"]
-    D --> F[Valor y fórmula aplicada]
-    F --> G[Conversión de unidades]
+    D --> F[Valor, unidad y fórmula aplicada]
+    D -->|Buscar por datos| G[Aviso si los datos chocan]
   end
 
   subgraph Salida ["CAPA DE SALIDA"]
-    G --> H[Copiar resultado]
-    G --> I((Enlace para compartir))
+    F --> H[Copiar resultado]
+    F --> I((Enlace para compartir))
   end
 
   %% Mismos colores que el diagrama del proyecto RFID
@@ -200,7 +213,7 @@ export default function CalculadoraBuildLog() {
 
             <MermaidChart
               title="Lámina 1"
-              caption="Lámina 1 · Fórmulas de corriente continua, monofásica y trifásica."
+              caption="Lámina 1. Fórmulas de corriente continua, monofásica y trifásica."
               image={{
                 src: `${basePath}/images/formulas-electricas-1.svg`,
                 alt: "Lámina 1 de fórmulas eléctricas: ruedas de corriente continua, alterna monofásica y alterna trifásica, triángulo de potencias, reactancia e impedancia, y símbolos con sus unidades",
@@ -224,7 +237,7 @@ export default function CalculadoraBuildLog() {
                 <strong>El Problema:</strong> Al publicar en GitHub Pages, la página 404 redirigía a una ruta inexistente y el sitio entraba en un bucle.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> Hice varios intentos con apoyo de IA, hasta ajustar la ruta base, las rutas internas y la página 404.
+                <strong>La Solución:</strong> Se ajustaron la ruta base, las rutas internas y la página 404 hasta eliminar el bucle.
               </p>
             </div>
 
@@ -233,22 +246,34 @@ export default function CalculadoraBuildLog() {
                 02 Fórmulas que no coincidían con la realidad
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
-                <strong>El Problema:</strong> Un compañero de trabajo usó la calculadora y el resultado no fue el esperado.
+                <strong>El Problema:</strong> Un compañero de trabajo usó la calculadora y el resultado no fue el esperado. Al calcular la corriente a partir de los kVA faltaba convertir las unidades.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> Revisé las fórmulas con ayuda de IA y corregí las que estaban mal. Por ejemplo, al calcular la corriente a partir de los kVA faltaba convertir las unidades.
+                <strong>La Solución:</strong> La fórmula se corrigió y, en la versión 2, cambió la forma de manejar las unidades. Todo se calcula en W, VA y VAr; kW, kVA y kVAr solo se eligen para escribir los datos y mostrar el resultado.
               </p>
               <TerminalBlock
-                title="Corriente a partir de kVA (src/app/calculadora/ac-general.ts)"
+                title="Corriente a partir de kVA"
                 code={`// Antes: con kVA, el resultado quedaba en kiloamperios
 I = kVA / (1.73 * V)
 
-// Ahora: el resultado queda en amperios
-I = 1000 * kVA / (sqrt(3) * V)`}
+// Versión 2: S llega en VA y la raíz de 3 es exacta
+I = S / (sqrt(3) * V)`}
               />
+            </div>
+
+            <div style={{ marginBottom: "2rem" }}>
+              <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
+                03 Una referencia con errores
+              </h3>
+              <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
+                <strong>El Problema:</strong> La rueda de fórmulas trifásicas que tomé como referencia no aclara si los valores son de línea o de fase. De sus 156 casillas, 15 están mal escritas o no se leen bien. En una de corriente, por ejemplo, el voltaje aparece arriba y abajo de la división.
+              </p>
+              <p style={{ color: "var(--text)", margin: 0 }}>
+                <strong>La Solución:</strong> La primera versión heredó varias de esas fórmulas. En la versión 2 se comprobó cada casilla con las relaciones básicas, se corrigieron o se dejaron fuera las equivocadas y se dibujaron láminas propias. En trifásico, la calculadora indica en qué condiciones vale cada fórmula.
+              </p>
               <MermaidChart
                 title="Lámina 2"
-                caption="Lámina 2 · Trifásico con impedancia. Válido con V e I de línea, carga equilibrada en estrella y R, X, Z por fase."
+                caption="Lámina 2. Trifásico con impedancia. Válido con V e I de línea, carga equilibrada en estrella y R, X, Z por fase."
                 image={{
                   src: `${basePath}/images/formulas-electricas-2.svg`,
                   alt: "Lámina 2 de fórmulas eléctricas: trifásico con impedancia, con las ecuaciones de V, I, Z, R, X, P, S, Q, cos φ, sen φ y tg φ, y una lista de errores comunes",
@@ -256,6 +281,71 @@ I = 1000 * kVA / (sqrt(3) * V)`}
                   height: 1900,
                 }}
               />
+            </div>
+
+            <div style={{ marginBottom: "2rem" }}>
+              <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
+                04 Comprobar los resultados con fuentes ajenas
+              </h3>
+              <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
+                <strong>El Problema:</strong> Si la fórmula y la prueba salen de la misma fuente, las dos pueden repetir el mismo error.
+              </p>
+              <p style={{ color: "var(--text)", margin: 0 }}>
+                <strong>La Solución:</strong> Las pruebas de los tres módulos de análisis AC reproducen ejemplos resueltos de tres libros. Además, cada una de las 169 fórmulas se compara con circuitos resueltos con la ley de Ohm. La suite completa tiene 912 pruebas automáticas.
+              </p>
+              <ol className="num-list" style={{ margin: "1.25rem 0 0" }}>
+                <li>Tony R. Kuphaldt, <em>Lessons in Electric Circuits</em>, vol. II, <a href="https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-soft)" }}>capítulo 11</a>: potencias, impedancia y factor de potencia en monofásico.</li>
+                <li>James M. Fiore, <em>AC Electrical Circuit Analysis</em>, <a href="https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/09%3A_Polyphase_Power/9.4%3A_Power_Factor_Correction" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-soft)" }}>ejemplo 9.4.1</a>: fórmulas trifásicas con impedancia. La carga del libro está en triángulo, así que se pasa a su estrella equivalente antes de calcular.</li>
+                <li>OpenStax, <em>College Physics 2e</em>, ejemplos <a href="https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-soft)" }}>23.10 y 23.11</a>, y <a href="https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-soft)" }}>23.12 y 23.14</a>: reactancia, impedancia y signo en cargas capacitivas.</li>
+              </ol>
+            </div>
+
+            <div style={{ marginBottom: "2rem" }}>
+              <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
+                05 Cambiar la notación sin romper los enlaces
+              </h3>
+              <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
+                <strong>El Problema:</strong> La primera versión usaba las unidades (W, VA y VAr) como si fueran variables. Al pasar a P, S y Q, los enlaces ya compartidos podían dejar de abrir su cálculo.
+              </p>
+              <p style={{ color: "var(--text)", margin: 0 }}>
+                <strong>La Solución:</strong> La aplicación los convierte al abrirlos. Una prueba lo comprueba con 87 enlaces, uno por cada fórmula de la versión anterior.
+              </p>
+            </div>
+
+            <div style={{ marginBottom: "2rem" }}>
+              <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
+                06 Una prueba que fallaba solo a veces
+              </h3>
+              <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
+                <strong>El Problema:</strong> El menú cambia de aspecto cuando la página está desplazada, pero ese dato se revisaba después de pintar. Según el momento, la prueba pasaba o fallaba.
+              </p>
+              <p style={{ color: "var(--text)", margin: 0 }}>
+                <strong>La Solución:</strong> El desplazamiento se lee antes de pintar, y una prueba nueva abre la página ya desplazada.
+              </p>
+            </div>
+
+            <div style={{ marginBottom: "2rem" }}>
+              <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
+                07 Una compilación que dependía de otro servicio
+              </h3>
+              <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
+                <strong>El Problema:</strong> La compilación en GitHub falló porque descargaba las tipografías de Google en ese momento.
+              </p>
+              <p style={{ color: "var(--text)", margin: 0 }}>
+                <strong>La Solución:</strong> Primero dejé que el navegador las cargara. Después las incluí en el proyecto, y ya no se piden a otro sitio.
+              </p>
+            </div>
+
+            <div style={{ marginBottom: "2rem" }}>
+              <h3 style={{ fontSize: "1.15rem", color: "var(--text)", fontWeight: 600, marginBottom: "0.5rem" }}>
+                08 Una carga inicial demasiado pesada
+              </h3>
+              <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
+                <strong>El Problema:</strong> Con las funciones nuevas, la carga inicial llegaba al límite de aviso de 700 kB que tiene el proyecto.
+              </p>
+              <p style={{ color: "var(--text)", margin: 0 }}>
+                <strong>La Solución:</strong>{" "}&quot;Buscar por datos&quot; se descarga solo al abrirlo, así que no pesa en la primera visita.
+              </p>
             </div>
           </section>
 
@@ -266,20 +356,21 @@ I = 1000 * kVA / (sqrt(3) * V)`}
             </h2>
             <ol className="num-list">
               <li>Que una fórmula se ejecute sin errores no significa que sea correcta: hay que compararla con un caso conocido.</li>
+              <li>Una referencia publicada también puede tener errores: conviene comprobarla antes de copiarla.</li>
               <li>Mostrar la herramienta a otra persona me ayudó a encontrar errores que yo no había visto.</li>
             </ol>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1.25rem" }}>
               <CapabilityCard
-                title="Versión 1 (publicada)"
-                value="Cinco módulos de cálculo"
-                description="Monofásico, trifásico y tres de análisis AC. Funciona en el navegador, sin crear una cuenta."
+                title="Versión 2 (publicada)"
+                value="169 fórmulas en cinco módulos"
+                description="Selector de unidades, tipo de carga, &quot;Buscar por datos&quot; y láminas con lupa. Funciona en el navegador, sin crear una cuenta."
                 accentColor="#6366F1"
               />
               <CapabilityCard
-                title="Versión 2 (en planes)"
-                value="Calibre según el RETIE"
-                description="Sugerir el calibre del conductor, recuperar las ecuaciones válidas de análisis AC que salieron al corregir las fórmulas y agregar conexión delta y cargas desequilibradas."
+                title="Qué falta"
+                value="Rueda trifásica y video"
+                description="Completar las combinaciones de la rueda que aún no están, estudiar que &quot;Buscar por datos&quot; encadene cálculos mostrando cada paso y grabar el video de demostración."
                 accentColor="#F59E0B"
               />
             </div>

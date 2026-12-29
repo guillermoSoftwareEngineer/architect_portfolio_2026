@@ -72,7 +72,7 @@ export default function GuiaEspIdf() {
 
       <Seccion id="extension" blanco="01 Instalar" azul="la extensión">
         <p>
-          Con <Externo href={ENLACES.vscode}>Visual Studio Code</Externo> instalado, abrí la vista de extensiones y busqué &quot;esp&quot;. La correcta se llama ESP-IDF y la publica Espressif Systems, el fabricante del chip. Conviene fijarse en el editor: hay varias con nombres parecidos.
+          Con <Externo href={ENLACES.vscode}>Visual Studio Code</Externo>{" "}instalado, abrí la vista de extensiones y busqué &quot;esp&quot;. La correcta se llama ESP-IDF y la publica Espressif Systems, el fabricante del chip. Conviene fijarse en el editor: hay varias con nombres parecidos.
         </p>
         <Captura id="s02-1-marketplace" />
         <p>
@@ -177,13 +177,13 @@ export default function GuiaEspIdf() {
 
       <Seccion id="proyecto" blanco="06 Crear" azul="el proyecto">
         <p>
-          Usé <code>hello_world</code> porque no añade incógnitas: si falla, es poco probable que el problema esté en el código. Desde la guía de la extensión pulsé &quot;ESP-IDF: New Project&quot;.
+          Usé <code>hello_world</code>{" "}porque no añade incógnitas: si falla, es poco probable que el problema esté en el código. Desde la guía de la extensión pulsé &quot;ESP-IDF: New Project&quot;.
         </p>
         <Captura id="s07-1-new-project" />
         <p>La extensión pide elegir el framework. Seleccioné el que acababa de instalar.</p>
         <Captura id="s07-2-framework" />
         <p>
-          En &quot;ESP-IDF Examples&quot;, dentro de &quot;get-started&quot;, elegí <code>hello_world</code> y pulsé &quot;Create project using template hello_world&quot;.
+          En &quot;ESP-IDF Examples&quot;, dentro de &quot;get-started&quot;, elegí <code>hello_world</code>{" "}y pulsé &quot;Create project using template hello_world&quot;.
         </p>
         <Captura id="s07-3-hello-world" />
         <p>En el formulario usé estos valores:</p>

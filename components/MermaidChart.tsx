@@ -16,6 +16,8 @@ const TOUCH_OFFSET = 90;  // px que sube la lupa en pantallas táctiles, para qu
 interface MermaidChartProps {
   /** Código Mermaid. No hace falta si se pasa `image`. */
   chart?: string;
+  /** El mismo diagrama ya dibujado (ver lib/diagramas): evita descargar Mermaid y esperar en cada visita. */
+  svg?: string;
   /** Imagen ya hecha: usa la misma ventana y la misma lupa que un diagrama. */
   image?: { src: string; alt: string; width: number; height: number };
   /** Vista previa propia (por ejemplo, la de una tarjeta); recibe la función que abre la ventana. */
@@ -35,18 +37,17 @@ interface LensState {
   bottom: number;
 }
 
-export default function MermaidChart({ chart, image, preview, lupa = true, caption, title = "Arquitectura ESP32-RFID v1.0" }: MermaidChartProps) {
-  const [svgContent, setSvgContent] = useState<string>("");
+export default function MermaidChart({ chart, svg, image, preview, lupa = true, caption, title = "Arquitectura ESP32-RFID v1.0" }: MermaidChartProps) {
+  const [svgContent, setSvgContent] = useState<string>(svg ?? "");
   const [error, setError]           = useState<string>("");
-  const [loading, setLoading]       = useState(true);
+  const [loading, setLoading]       = useState(!svg);
   const [isOpen, setIsOpen]         = useState(false);
   const [hovered, setHovered]       = useState(false);
   const [showLens, setShowLens]     = useState(false);
   const [ancho, setAncho] = useState(0); // ancho del dibujo en el visor, para que quepa completo
   const [lens, setLens] = useState<LensState>({ viewX: 0, viewY: 0, contentX: 0, contentY: 0, right: 0, bottom: 0 });
-  const [lupaActiva, setLupaActiva] = useState(lupa);  // solo se puede apagar en las imágenes
+  const [lupaActiva, setLupaActiva] = useState(lupa);  // se apaga con el botón "Quitar lupa"
   const [tactil, setTactil]         = useState(false); // se usa con el dedo, no con cursor
-  const [enScroll, setEnScroll]     = useState(false); // el cursor está sobre una barra de scroll
 
   // Lo que se muestra en la vista previa, en la ventana y dentro de la lupa.
   const listo = Boolean(image || svgContent);
@@ -60,7 +61,7 @@ export default function MermaidChart({ chart, image, preview, lupa = true, capti
 
   /* ── Render Mermaid ── */
   useEffect(() => {
-    if (!chart) return;
+    if (!chart || svg) return;
     let cancelled = false;
     const run = async () => {
       setLoading(true);
@@ -99,7 +100,7 @@ export default function MermaidChart({ chart, image, preview, lupa = true, capti
     };
     run();
     return () => { cancelled = true; };
-  }, [chart]);
+  }, [chart, svg]);
 
   /* ── Ajustar el dibujo al espacio disponible ──
      Hasta 1024 px de ancho se ve completo. En pantallas más anchas manda el tamaño:
@@ -123,7 +124,6 @@ export default function MermaidChart({ chart, image, preview, lupa = true, capti
   const closeModal = useCallback(() => {
     setIsOpen(false);
     setShowLens(false);
-    setEnScroll(false);
   }, []);
 
   useEffect(() => {
@@ -151,7 +151,6 @@ export default function MermaidChart({ chart, image, preview, lupa = true, capti
     const hayBarraY = caja.scrollHeight > caja.clientHeight;
     const hayBarraX = caja.scrollWidth > caja.clientWidth;
     const sobreBarra = !conDedo && ((hayBarraY && x > right - SCROLL_MARGIN) || (hayBarraX && y > bottom - SCROLL_MARGIN));
-    setEnScroll(sobreBarra);
     setShowLens(!sobreBarra);
     if (sobreBarra) return;
 
@@ -198,8 +197,8 @@ export default function MermaidChart({ chart, image, preview, lupa = true, capti
               display: "flex", gap: "0.5rem",
             }}
           >
-            {/* Con el dedo, la lupa se queda al soltarla: hay que poder quitarla para ver el dibujo completo. */}
-            {lupa && (image || tactil) && (
+            {/* Quitar la lupa permite ver el dibujo completo, sobre todo con el dedo, porque se queda al soltarla. */}
+            {lupa && (
               <button onClick={alternarLupa} style={lupaBtnStyle}>
                 <LupaIcon size={13} />
                 {lupaActiva ? "Quitar lupa" : "Usar lupa"}
@@ -218,7 +217,6 @@ export default function MermaidChart({ chart, image, preview, lupa = true, capti
               // Al levantar el dedo la lupa se queda, para poder leerla.
               if (e.pointerType !== "mouse") return;
               setShowLens(false);
-              setEnScroll(false);
             }}
             // Mantener el dedo sobre la imagen no debe abrir el menú de guardar.
             onContextMenu={e => tactil && e.preventDefault()}
@@ -242,60 +240,6 @@ export default function MermaidChart({ chart, image, preview, lupa = true, capti
           >
             <div className="visor-dibujo" style={{ width: ancho }} {...contenido} />
           </div>
-
-          {/* Hint overlay — desaparece cuando el usuario mueve el mouse */}
-          {lupaActiva && !showLens && !enScroll && (
-            <div
-              style={{
-                position: "absolute",
-                // Fuera de la caja: en celular el aviso puede ser más alto que el diagrama.
-                inset: `${VISOR_TOP}px 0 ${VISOR_BOTTOM}px`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                pointerEvents: "none",
-                animation: "mfade 0.3s ease",
-              }}
-            >
-              <div style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "0.6rem",
-                background: "rgba(10,17,32,0.78)",
-                border: "1px solid rgba(59,130,246,0.35)",
-                borderRadius: "16px",
-                padding: "1.1rem 1.6rem",
-                backdropFilter: "blur(6px)",
-                boxShadow: "0 4px 24px rgba(0,0,0,0.5)",
-              }}>
-                {/* Ícono animado */}
-                <div style={{ position: "relative", width: 40, height: 40 }}>
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                    stroke="#3B82F6" strokeWidth="1.8"
-                    style={{ animation: "lupa-pulse 1.8s ease-in-out infinite" }}>
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    <line x1="11" y1="8"  x2="11"    y2="14" />
-                    <line x1="8"  y1="11" x2="14"    y2="11" />
-                  </svg>
-                </div>
-                <p style={{
-                  margin: 0,
-                  color: "#c7d2fe",
-                  fontFamily: "monospace",
-                  fontSize: "0.82rem",
-                  letterSpacing: "0.04em",
-                  textAlign: "center",
-                  lineHeight: 1.5,
-                }}>
-                  {tactil ? "Toca y arrastra" : "Mueve el cursor sobre el diagrama"}
-                  <br />
-                  <span style={{ color: "#3B82F6", fontWeight: 600 }}>{tactil ? "para usar" : "para activar"} la lupa ×{zoom}</span>
-                </p>
-              </div>
-            </div>
-          )}
 
           {/* Pie — hint ESC + metadata */}
           <div
@@ -465,10 +409,6 @@ export default function MermaidChart({ chart, image, preview, lupa = true, capti
         /* Mermaid limita el ancho de su SVG; en el visor debe llenar el espacio. */
         .visor-dibujo > svg { display: block; width: 100% !important; max-width: none !important; height: auto !important; }
         @keyframes mfade { from { opacity:0 } to { opacity:1 } }
-        @keyframes lupa-pulse {
-          0%, 100% { transform: scale(1);   opacity: 0.85; }
-          50%       { transform: scale(1.18); opacity: 1;    }
-        }
       `}</style>
     </>
   );

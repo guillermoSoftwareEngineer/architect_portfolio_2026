@@ -144,7 +144,7 @@ export default function ESP32BuildLog() {
               <span className="tt-w">El Origen:</span> <span className="tt-b">Cuando el código no es suficiente</span>
             </h2>
             <p>
-              Este proyecto nació de un rechazo. Me postulé a una posición técnica y mi perfil no pasó el filtro automático. En lugar de quedarme ahí, decidí demostrar lo que sé hacer con un sistema funcional y documentado. Aquí cuento cómo funciona, qué falló y qué aprendí.
+              Este proyecto nació de un rechazo. Me postulé a una posición técnica y mi perfil no pasó el filtro automático. Lo tomé como un dato y no como un límite: decidí demostrar con un sistema funcional y documentado lo que una hoja de vida no alcanza a contar. En esta bitácora explico cómo funciona, qué falló y qué aprendí.
             </p>
             <p>
               Elegí un control de acceso porque tiene un problema concreto: cuando alguien reporta que el lector no responde y no hay datos, toca ir hasta el equipo para saber qué pasó. Quería ver a distancia los accesos y el estado del dispositivo, sin pagar servidores.
@@ -211,7 +211,7 @@ export default function ESP32BuildLog() {
               borderLeft: "4px solid #10B981"
             }}>
               <p style={{ color: "var(--text)", margin: 0, fontSize: "0.95rem", lineHeight: 1.5 }}>
-                <strong>Nota sobre este documento:</strong> Esta bitácora describe la v1.0. La versión 2 está en desarrollo.
+                <strong>Nota sobre este documento:</strong> Esta bitácora describe la v1.0. La versión 2 está en proceso.
               </p>
             </div>
 
@@ -227,7 +227,7 @@ export default function ESP32BuildLog() {
                 <strong>El Problema:</strong> Si el dispositivo consulta la nube para cada acceso, depende de la red y responde más lento.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra &quot;SIN CONEXION&quot;, hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes; la v2, en desarrollo, incluye una cola en memoria para reducir esa pérdida.
+                <strong>La Solución:</strong>{" "}La validación no depende de la nube: el ESP32 compara el UID con una lista de tarjetas guardada en el firmware. Si el WiFi cae, el dispositivo muestra &quot;SIN CONEXION&quot;, hace parpadear el LED rojo e intenta reconectar. En la v1 no lee tarjetas mientras está desconectado y no guarda eventos pendientes.
               </p>
             </div>
 
@@ -277,7 +277,7 @@ export default function ESP32BuildLog() {
                 <strong>El Problema:</strong> En la v1, agregar o quitar una tarjeta obliga a cambiar el firmware y volver a cargarlo en el dispositivo.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> Lo acepté para tener una primera versión funcionando, pero no sirve para administrar muchos equipos. Por eso la v2, en desarrollo, guarda las tarjetas en la memoria flash del ESP32.
+                <strong>La Solución:</strong> Lo acepté para tener una primera versión funcionando, pero no sirve para administrar muchos equipos. La versión 2 las guarda en la memoria flash.
               </p>
             </div>
 
@@ -306,20 +306,19 @@ export default function ESP32BuildLog() {
             <ol className="num-list">
               <li>Validar en el dispositivo no basta: también hay que decidir qué hacer sin red.</li>
               <li>Pendiente en la v1: la lógica del pulsador de diagnóstico está invertida.</li>
-              <li>Pendiente en la v2: confirmar el envío antes de sacar el evento de la cola.</li>
             </ol>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1.25rem" }}>
               <CapabilityCard 
                 title="Validación local" 
                 value="Sin consultar la nube" 
-                description="La decisión de acceso se toma en el ESP32. La cola de eventos sin conexión es parte de la v2, en desarrollo." 
+                description="La decisión de acceso se toma en el ESP32." 
                 accentColor="#6366F1"
               />
               <CapabilityCard 
-                title="Versión 2 (en desarrollo)" 
-                value="Cola offline + EEPROM" 
-                description="Sigue usando HTTP. Agrega una cola en memoria de 20 eventos, tarjetas guardadas en EEPROM y reconexión WiFi con espera exponencial." 
+                title="Versión 2" 
+                value="En proceso" 
+                description="La versión 2 ya incluye una cola de eventos para caídas de WiFi, tarjetas guardadas en la flash del ESP32 y reconexión con espera exponencial. Lo siguiente es confirmar cada envío y reforzar la seguridad del backend." 
                 accentColor="#F59E0B"
               />
             </div>

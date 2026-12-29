@@ -189,18 +189,18 @@ export default function Home() {
 
               {/* FASE 3 — DISPOSITIVO RFID a la izquierda / Tarjeta a la derecha */}
               <article className="j-card j-stage-card right device">
-                <div className="j-num">FASE 03. MISIÓN: DECISIÓN BASADA EN DATOS</div>
+                <div className="j-num">FASE 03. MISIÓN: CONECTAR DISPOSITIVOS Y SOFTWARE</div>
                 <h2>
-                  <span className="tt-w">Hacia la Decisión</span> <span className="tt-b">Basada en Datos</span>
+                  <span className="tt-w">Del Mundo Físico</span> <span className="tt-b">al Software</span>
                 </h2>
                 <p>
-                  Me interesa conectar dispositivos con software útil: capturar un evento, guardarlo y convertirlo en información clara. Hoy estoy fortaleciendo mis bases en análisis de datos.
+                  Me interesa conectar dispositivos con software útil: capturar un evento en el equipo, llevarlo por la red, guardarlo y mostrarlo con claridad a quien lo necesita.
                 </p>
                 <ul>
                   <li>ESP32</li>
                   <li>IoT</li>
                   <li>Google Apps Script</li>
-                  <li>Python (básico)</li>
+                  <li>Python</li>
                 </ul>
               </article>
 

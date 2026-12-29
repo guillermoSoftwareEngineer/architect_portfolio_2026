@@ -32,12 +32,12 @@ export default function Approach() {
             </p>
           </article>
 
-          {/* Bloque 3: Evolución hacia los Datos */}
+          {/* Bloque 3: Conexión con el Mundo Físico */}
           <article className="a-card">
-            <i className="fas fa-chart-line a-icon" />
-            <h3>Evolución hacia los Datos</h3>
+            <i className="fas fa-plug a-icon" />
+            <h3>Conexión con el Mundo Físico</h3>
             <p>
-              Un sistema que solo almacena datos es un sistema a medias. Mi objetivo es dotar a mis arquitecturas de capacidades analíticas, transformando telemetría cruda en insights accionables para el negocio.
+              Un dispositivo aislado resuelve solo una parte del problema. Mi objetivo es conectarlo con software que reciba sus eventos, los guarde y muestre su estado a quien debe actuar.
             </p>
           </article>
 
