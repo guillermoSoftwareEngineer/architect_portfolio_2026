@@ -11,7 +11,7 @@ const basePath = process.env.__NEXT_ROUTER_BASEPATH || "";
 export const metadata: Metadata = pageMetadata({
   path: "/build-logs/calculadora",
   title: "Bitácora: Calculadora de sistemas eléctricos",
-  description: "Bitácora técnica de la calculadora de sistemas eléctricos en Angular: versión 2, fórmulas contrastadas con libros, errores corregidos y aprendizajes.",
+  description: "Bitácora técnica de la calculadora de sistemas eléctricos en Angular: versión 1, fórmulas contrastadas con libros, errores corregidos y aprendizajes.",
 });
 
 const TerminalBlock = ({ title, code, highlight = false }: { title: string; code: string; highlight?: boolean }) => (
@@ -109,7 +109,7 @@ export default function CalculadoraBuildLog() {
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", marginBottom: "1.5rem" }}>
             <span className="badge" style={{ margin: 0 }}>
-              <i /> Bitácora v2.0
+              <i /> Bitácora v1.0
             </span>
             <span style={{
               fontFamily: "var(--font-mono)",
@@ -153,7 +153,7 @@ export default function CalculadoraBuildLog() {
               En ese tiempo también hacía un curso de Angular y quería construir algo que se usara de verdad. Había visto en internet una imagen circular con las ecuaciones eléctricas y pensé que automatizarlas sería útil para mi trabajo y para estudiantes, técnicos e ingenieros.
             </p>
             <p>
-              La primera versión resolvía mis cálculos más frecuentes. La segunda responde una pregunta más exigente: cómo saber que cada resultado es correcto.
+              Al principio resolvía mis cálculos más frecuentes. La versión publicada responde una pregunta más exigente: cómo saber que cada resultado es correcto.
             </p>
           </section>
 
@@ -173,8 +173,8 @@ export default function CalculadoraBuildLog() {
             </p>
 
             <MermaidChart
-              title="Arquitectura de la calculadora v2.0"
-              caption="Diagrama de flujo de datos. Representa la arquitectura actual de la v2.0."
+              title="Arquitectura de la calculadora v1.0"
+              caption="Diagrama de flujo de datos. Representa la arquitectura actual de la v1.0."
               svg={DIAGRAMA_CALCULADORA}
               chart={`graph LR
   subgraph Interfaz ["CAPA DE INTERFAZ (Angular)"]
@@ -249,14 +249,14 @@ export default function CalculadoraBuildLog() {
                 <strong>El Problema:</strong> Un compañero de trabajo usó la calculadora y el resultado no fue el esperado. Al calcular la corriente a partir de los kVA faltaba convertir las unidades.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> La fórmula se corrigió y, en la versión 2, cambió la forma de manejar las unidades. Todo se calcula en W, VA y VAr; kW, kVA y kVAr solo se eligen para escribir los datos y mostrar el resultado.
+                <strong>La Solución:</strong> La fórmula se corrigió y también cambió la forma de manejar las unidades. Todo se calcula en W, VA y VAr; kW, kVA y kVAr solo se eligen para escribir los datos y mostrar el resultado.
               </p>
               <TerminalBlock
                 title="Corriente a partir de kVA"
                 code={`// Antes: con kVA, el resultado quedaba en kiloamperios
 I = kVA / (1.73 * V)
 
-// Versión 2: S llega en VA y la raíz de 3 es exacta
+// Ahora: S llega en VA y la raíz de 3 es exacta
 I = S / (sqrt(3) * V)`}
               />
             </div>
@@ -269,7 +269,7 @@ I = S / (sqrt(3) * V)`}
                 <strong>El Problema:</strong> La rueda de fórmulas trifásicas que tomé como referencia no aclara si los valores son de línea o de fase. De sus 156 casillas, 15 están mal escritas o no se leen bien. En una de corriente, por ejemplo, el voltaje aparece arriba y abajo de la división.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> La primera versión heredó varias de esas fórmulas. En la versión 2 se comprobó cada casilla con las relaciones básicas, se corrigieron o se dejaron fuera las equivocadas y se dibujaron láminas propias. En trifásico, la calculadora indica en qué condiciones vale cada fórmula.
+                <strong>La Solución:</strong> Al principio, la calculadora heredó varias de esas fórmulas. Después se comprobó cada casilla con las relaciones básicas, se corrigieron o se dejaron fuera las equivocadas y se dibujaron láminas propias. En trifásico, la calculadora indica en qué condiciones vale cada fórmula.
               </p>
               <MermaidChart
                 title="Lámina 2"
@@ -305,10 +305,10 @@ I = S / (sqrt(3) * V)`}
                 05 Cambiar la notación sin romper los enlaces
               </h3>
               <p style={{ color: "var(--dim)", margin: "0 0 0.5rem" }}>
-                <strong>El Problema:</strong> La primera versión usaba las unidades (W, VA y VAr) como si fueran variables. Al pasar a P, S y Q, los enlaces ya compartidos podían dejar de abrir su cálculo.
+                <strong>El Problema:</strong> Al principio, la calculadora usaba las unidades (W, VA y VAr) como si fueran variables. Al pasar a P, S y Q, los enlaces ya compartidos podían dejar de abrir su cálculo.
               </p>
               <p style={{ color: "var(--text)", margin: 0 }}>
-                <strong>La Solución:</strong> La aplicación los convierte al abrirlos. Una prueba lo comprueba con 87 enlaces, uno por cada fórmula de la versión anterior.
+                <strong>La Solución:</strong> La aplicación los convierte al abrirlos. Una prueba lo comprueba con 87 enlaces, uno por cada fórmula que tenía antes del cambio.
               </p>
             </div>
 
@@ -362,7 +362,7 @@ I = S / (sqrt(3) * V)`}
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1.25rem" }}>
               <CapabilityCard
-                title="Versión 2 (publicada)"
+                title="Versión 1 (publicada)"
                 value="169 fórmulas en cinco módulos"
                 description="Selector de unidades, tipo de carga, &quot;Buscar por datos&quot; y láminas con lupa. Funciona en el navegador, sin crear una cuenta."
                 accentColor="#6366F1"

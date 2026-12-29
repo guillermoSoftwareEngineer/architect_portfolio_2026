@@ -11,7 +11,7 @@ Soy Guillermo Vásquez, Ingeniero de Software con experiencia en sistemas electr
 | Proyecto | Qué hace | Más información |
 |---|---|---|
 | Sistema RFID con ESP32 | Control de acceso con tarjetas simulado en Wokwi, backend en Google Apps Script y registro en Google Sheets | [Bitácora](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/build-logs/esp32-rfid) |
-| Calculadora eléctrica | Resuelve circuitos monofásicos, trifásicos y de corriente alterna, y muestra la fórmula aplicada | [Demo](https://guillermosoftwareengineer.github.io/calculadora2025/) y [bitácora](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/build-logs/calculadora) |
+| Calculadora de Sistemas Eléctricos | Resuelve circuitos monofásicos, trifásicos y de corriente alterna, y muestra la fórmula aplicada | [Demo](https://guillermosoftwareengineer.github.io/calculadora2025/) y [bitácora](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/build-logs/calculadora) |
 
 ## Tecnologías
 

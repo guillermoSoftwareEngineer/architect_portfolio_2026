@@ -29,7 +29,7 @@ export default function CalculadoraCard() {
     <article className="p-card">
       <div className="p-head">
         <div>
-          <span className="p-ver">v2.0 PUBLICADA</span>
+          <span className="p-ver">v1.0 PUBLICADA</span>
           <h3>Calculadora de Sistemas Eléctricos</h3>
         </div>
         <div className="tags">
