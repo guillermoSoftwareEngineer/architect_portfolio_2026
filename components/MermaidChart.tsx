@@ -11,6 +11,7 @@ const VISOR_PAD = 16;    // relleno de la caja del visor
 const VISOR_TOP = 52;    // franja de los botones
 const VISOR_BOTTOM = 76; // franja del pie
 const SCROLL_MARGIN = 12; // px junto a la barra de scroll donde la lupa ya se oculta
+const GIRO_MINIMO = 1.25; // cuánto debe crecer el dibujo al girar el teléfono para sugerirlo
 const TOUCH_OFFSET = 90;  // px que sube la lupa en pantallas táctiles, para que el dedo no la tape
 
 interface MermaidChartProps {
@@ -48,6 +49,7 @@ export default function MermaidChart({ chart, svg, image, preview, lupa = true, 
   const [lens, setLens] = useState<LensState>({ viewX: 0, viewY: 0, contentX: 0, contentY: 0, right: 0, bottom: 0 });
   const [lupaActiva, setLupaActiva] = useState(lupa);  // se apaga con el botón "Quitar lupa"
   const [tactil, setTactil]         = useState(false); // se usa con el dedo, no con cursor
+  const [girar, setGirar]           = useState(false); // teléfono vertical y dibujo ancho: conviene girarlo
 
   // Lo que se muestra en la vista previa, en la ventana y dentro de la lupa.
   const listo = Boolean(image || svgContent);
@@ -110,7 +112,12 @@ export default function MermaidChart({ chart, svg, image, preview, lupa = true, 
     const maxW = document.documentElement.clientWidth - 32 - borde;
     const maxH = window.innerHeight - VISOR_TOP - VISOR_BOTTOM - borde;
     const minimo = window.innerWidth > 1024 ? VISOR_GRANDE : 0;
-    setAncho(Math.floor(Math.min(maxW, Math.max(maxH * proporcion, minimo))));
+    const nuevo = Math.floor(Math.min(maxW, Math.max(maxH * proporcion, minimo)));
+    setAncho(nuevo);
+    // Ancho que tendría el dibujo con el teléfono en horizontal.
+    const girado = Math.min(window.innerHeight - 32 - borde, (window.innerWidth - VISOR_TOP - VISOR_BOTTOM - borde) * proporcion);
+    const telefonoVertical = window.matchMedia("(pointer: coarse) and (orientation: portrait) and (max-width: 640px)").matches;
+    setGirar(telefonoVertical && girado > nuevo * GIRO_MINIMO);
     setShowLens(false);
   }, [proporcion]);
 
@@ -240,6 +247,12 @@ export default function MermaidChart({ chart, svg, image, preview, lupa = true, 
           >
             <div className="visor-dibujo" style={{ width: ancho }} {...contenido} />
           </div>
+
+          {girar && (
+            <p role="status" style={{ margin: "12px 16px 0", color: "#93C5FD", fontFamily: "monospace", fontSize: "0.8rem", textAlign: "center" }}>
+              Gira el teléfono para ver el diagrama más grande
+            </p>
+          )}
 
           {/* Pie — hint ESC + metadata */}
           <div
